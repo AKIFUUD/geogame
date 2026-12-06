@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>ГеоМастер: Города и Страны</title>
+  <style>
+    /* ==========================================================================
+       ДИЗАЙН-ТОКЕНЫ, SAFE-AREA И MOBILE-FIRST СБРОС СТИЛЕЙ
+       ========================================================================== */
+    :root {
+      --bg-app: #f0f4f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #eef2ff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-shadow: #3730a3;
+      --primary-soft: #eef2ff;
+
+      --accent: #0ea5e9;
+      --accent-soft: #e0f2fe;
+
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --success-border: #22c55e;
+      --success-shadow: #15803d;
+
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --danger-shadow: #b91c1c;
+
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.14);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --tabbar-height: 64px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-app: #0b1120;
+        --bg-card: #131c31;
+        --bg-subtle: #1a2642;
+        --bg-hover: #1e2d4f;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --text-light: #64748b;
+        --border-color: #243252;
+        --border-strong: #334670;
+
+        --primary: #6366f1;
+        --primary-hover: #818cf8;
+        --primary-shadow: #312e81;
+        --primary-soft: rgba(99, 102, 241, 0.18);
+
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+
+        --success: #22c55e;
+        --success-bg: rgba(34, 197, 94, 0.18);
+        --success-border: #22c55e;
+        --success-shadow: #14532d;
+
+        --danger: #f87171;
+        --danger-bg: rgba(239, 68, 68, 0.18);
+        --danger-border: #ef4444;
+        --danger-shadow: #7f1d1d;
+
+        --warning: #fbbf24;
+        --warning-bg: rgba(245, 158, 11, 0.16);
+
+        --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      touch-action: manipulation; /* Предотвращает задержку и зум при двойном тапе */
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(79, 70, 229, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.08) 0%, transparent 45%);
+    }
+
+    /* ==========================================================================
+       ШАПКА ПРИЛОЖЕНИЯ (С УЧЁТОМ SAFE-AREA-INSET-TOP)
+       ========================================================================== */
+    .header {
+      background: var(--bg-card);
+      border-bottom: 1.5px solid var(--border-color);
+      padding-top: calc(10px + var(--safe-top));
+      padding-bottom: 10px;
+      padding-left: calc(14px + var(--safe-left));
+      padding-right: calc(14px + var(--safe-right));
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: clamp(1rem, 3.8vw, 1.15rem);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 360px) {
+      .brand-subtitle {
+        display: none;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       ОСНОВНОЙ КОНТЕЙНЕР (100DVH + АДАПТАЦИЯ ПОД НИЖНИЙ TAB BAR)
+       ========================================================================== */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 12px calc(12px + var(--safe-left)) calc(var(--tabbar-height) + var(--safe-bottom) + 16px) calc(12px + var(--safe-right));
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* В активном игровом режиме нижний Tab Bar скрывается, чтобы освободить место для thumb-зоны */
+    body.in-game .main {
+      padding-bottom: calc(14px + var(--safe-bottom));
+      justify-content: space-between;
+    }
+
+    @media (min-width: 768px) {
+      .main {
+        padding: 24px 20px 96px;
+      }
+      body.in-game .main {
+        padding-bottom: 28px;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 26px 28px;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       КНОПКИ (THUMB-FRIENDLY, 54PX+ ВЫСОТА, БЕЗ ЗАЛИПАНИЙ HOVER НА СЕНСОРАХ)
+       ========================================================================== */
+    .btn-primary {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: clamp(0.98rem, 3.8vw, 1.06rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--primary-shadow);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--primary-shadow);
+    }
+
+    .btn-secondary {
+      min-height: 50px;
+      padding: 12px 18px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-color);
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    @media (hover: hover) {
+      .btn-secondary:hover {
+        background: var(--bg-subtle);
+        border-color: var(--primary);
+      }
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-color);
+    }
+
+    /* ==========================================================================
+       ЭКРАН 1: НАСТРОЙКИ И ЗАПУСК ИГРЫ
+       ========================================================================== */
+    .hero-banner {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--warning-bg);
+      color: #b45309;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .hero-badge {
+        color: #fbbf24;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(1.32rem, 5.2vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: clamp(0.84rem, 3.4vw, 0.96rem);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 680px) {
+      .mode-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .select-card {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+    }
+
+    @media (min-width: 680px) {
+      .select-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px 14px;
+        gap: 6px;
+      }
+    }
+
+    @media (hover: hover) {
+      .select-card:hover {
+        border-color: var(--primary);
+        background: var(--bg-hover);
+      }
+    }
+
+    .select-card:active {
+      transform: scale(0.99);
+    }
+
+    .select-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 0 var(--primary);
+    }
+
+    .select-card-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .select-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .select-card-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .select-card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    /* Горизонтальный скролл-лента (Chips) для регионов на мобильных экранах */
+    .chips-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      margin-left: -4px;
+      margin-right: -4px;
+      padding-left: 4px;
+      padding-right: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .chips-scroll {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+    }
+
+    .pill-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 390px) {
+      .pill-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) {
+      .pill-btn:hover {
+        border-color: var(--primary);
+      }
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--primary-shadow);
+    }
+
+    /* ==========================================================================
+       ЭКРАН 2: ИГРОВОЙ ЭКРАН (КОМПАКТНЫЙ НА 100DVH ДЛЯ МОБИЛЬНЫХ)
+       ========================================================================== */
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .game-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-quit {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      .btn-quit:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: var(--border-color);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: var(--radius-full);
+      transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-badge {
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .hud-badge.streak {
+      background: var(--warning-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #d97706;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .hud-badge.streak {
+        color: #fbbf24;
+      }
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 14px 12px 16px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .question-type-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 8px;
+    }
+
+    .question-visual {
+      font-size: clamp(2.8rem, 11vw, 4.2rem);
+      line-height: 1.05;
+      margin-bottom: 6px;
+      user-select: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
+    }
+
+    .question-main-text {
+      font-size: clamp(1.35rem, 6vw, 1.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      line-height: 1.18;
+    }
+
+    .question-sub-text {
+      font-size: clamp(0.8rem, 3.2vw, 0.92rem);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Варианты ответов: 1 колонка на смартфонах (< 640px) с высотой >= 54px для большого пальца */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .options-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: clamp(0.96rem, 3.8vw, 1.04rem);
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-color);
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    @media (hover: hover) {
+      .option-btn:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--bg-hover);
+        transform: translateY(-1px);
+      }
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-color);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 639px) {
+      .option-key {
+        display: none; /* На сенсорных телефонах скрываем цифры клавиатуры для чистоты */
+      }
+    }
+
+    .option-flag {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .option-label {
+      flex: 1;
+      line-height: 1.25;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+      box-shadow: 0 3px 0 var(--success-shadow);
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+      box-shadow: 0 3px 0 var(--danger-shadow);
+      animation: shake 0.32s ease;
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.52;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    /* ==========================================================================
+       ОБРАЗОВАТЕЛЬНАЯ КАРТОЧКА И ЗАФИКСИРОВАННАЯ НИЖНЯЯ КНОПКА "ДАЛЕЕ"
+       ========================================================================== */
+    .feedback-panel {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 2px solid var(--border-color);
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+
+    .feedback-panel.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .feedback-panel.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-title {
+      font-size: clamp(1rem, 4vw, 1.15rem);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback-panel.is-correct .feedback-title {
+      color: var(--success);
+    }
+
+    .feedback-panel.is-wrong .feedback-title {
+      color: var(--danger);
+    }
+
+    .wow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--warning);
+      color: #1e1b4b;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+    }
+
+    .feedback-details {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border-color);
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px 12px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .fact-item span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .fact-item strong {
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.25;
+      display: block;
+    }
+
+    .fact-note {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* Удобная нижняя фиксация кнопки продолжения на смартфонах */
+    .next-btn-wrap {
+      position: sticky;
+      bottom: calc(8px + var(--safe-bottom));
+      z-index: 20;
+    }
+
+    .kbd-hint {
+      display: none;
+    }
+
+    @media (hover: hover) and (min-width: 768px) {
+      .kbd-hint {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: 12px;
+      }
+    }
+
+    kbd {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       ЭКРАН 3: РЕЗУЛЬТАТЫ РАУНДА
+       ========================================================================== */
+    .result-hero {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .rank-trophy {
+      font-size: 3.5rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .rank-title {
+      font-size: clamp(1.35rem, 5vw, 1.65rem);
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .rank-subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 360px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-box-val {
+      font-size: clamp(1.15rem, 4.5vw, 1.55rem);
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-box-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mistakes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      max-height: 280px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mistake-item {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .result-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       ЭКРАН 4 (ВКЛАДКА TAB BAR): АТЛАС ВСЕХ СТРАН (195 СТРАН)
+       ========================================================================== */
+    .atlas-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .atlas-title {
+      font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atlas-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .atlas-controls {
+        flex-direction: row;
+      }
+    }
+
+    /* Важно: font-size: 16px предотвращает автозум на iOS Safari при фокусе */
+    .search-input {
+      flex: 1;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .atlas-filters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .atlas-filter-select {
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .atlas-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .atlas-body {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .atlas-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .atlas-card.mastered {
+      border-color: var(--success-border);
+    }
+
+    .atlas-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .atlas-country {
+      font-weight: 800;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .atlas-region-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .atlas-meta {
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    .atlas-cities {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       ЭКРАН 5 (ВКЛАДКА TAB BAR): СТАТИСТИКА И ДОСТИЖЕНИЯ
+       ========================================================================== */
+    .stats-hero-card {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .stats-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .stats-big-num {
+      font-size: clamp(1.8rem, 7vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .mini-progress-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: var(--radius-full);
+      transition: width 0.4s ease;
+    }
+
+    .region-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .region-stat-row {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .region-stat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .region-bar-bg {
+      height: 8px;
+      background: var(--border-color);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .region-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: var(--radius-full);
+    }
+
+    /* ==========================================================================
+       НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (MOBILE TAB BAR)
+       ========================================================================== */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1.5px solid var(--border-color);
+      padding-top: 6px;
+      padding-bottom: calc(6px + var(--safe-bottom));
+      padding-left: calc(8px + var(--safe-left));
+      padding-right: calc(8px + var(--safe-right));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body.in-game .tab-bar {
+      display: none;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    .tab-item:active {
+      transform: scale(0.95);
+    }
+
+    .tab-item.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tab-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .tab-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    /* Модальное окно подтверждения сброса прогресса (без native confirm/alert) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-box {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ШАПКА ПРИЛОЖЕНИЯ
+       ======================================================================== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" id="btnHomeBrand" title="На главный экран">
+        <div class="brand-icon">🌍</div>
+        <div>
+          <div class="brand-title">ГеоМастер</div>
+          <div class="brand-subtitle">195 стран • 750+ городов</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="stat-pill" title="Ваш рекорд очков">
+          <span>🏆</span>
+          <span id="headerBestScore">0</span>
+        </div>
+        <div class="stat-pill" title="Изучено стран мира">
+          <span>🧭</span>
+          <span id="headerMastered">0/195</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ
+       ======================================================================== -->
+  <main class="main">
+
+    <!-- 1. ЭКРАН НАСТРОЕК И СТАРТА -->
+    <section id="screenStart" class="card">
+      <div class="hero-banner">
+        <div class="hero-badge">✨ 195 стран мира и более 750 городов</div>
+        <h1 class="hero-title">Проверь знания географии</h1>
+        <p class="hero-desc">
+          Столица — не всегда крупнейший город! Угадывай мегаполисы, определяй страны по городам и изучай карту мира.
+        </p>
+      </div>
+
+      <!-- Выбор режима игры -->
+      <div class="section-label">
+        <span>1. Режим игры</span>
+      </div>
+      <div class="mode-grid" id="modeSelector">
+        <button type="button" class="select-card active" data-mode="country_to_city">
+          <div class="select-card-icon">🏙️</div>
+          <div class="select-card-body">
+            <div class="select-card-title">Страна → Крупнейший город</div>
+            <div class="select-card-desc">Выберите самый населённый город страны</div>
+          </div>
+        </button>
+
+        <button type="button" class="select-card" data-mode="city_to_country">
+          <div class="select-card-icon">🗺️</div>
+          <div class="select-card-body">
+            <div class="select-card-title">Город → Страна</div>
+            <div class="select-card-desc">Определите страну по известному городу</div>
+          </div>
+        </button>
+
+        <button type="button" class="select-card" data-mode="mix">
+          <div class="select-card-icon">⚡</div>
+          <div class="select-card-body">
+            <div class="select-card-title">Микс (Оба режима)</div>
+            <div class="select-card-desc">Чередование вопросов обоих типов</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Выбор региона (горизонтальная лента chips для мобильных) -->
+      <div class="section-label">
+        <span>2. Регион мира</span>
+        <span id="regionCountLabel" style="font-weight:800; color:var(--primary);">195 стран</span>
+      </div>
+      <div class="chips-scroll" id="regionSelector">
+        <button type="button" class="pill-btn active" data-region="Все">🌐 Весь мир</button>
+        <button type="button" class="pill-btn" data-region="Европа">🏰 Европа</button>
+        <button type="button" class="pill-btn" data-region="Азия">🏯 Азия</button>
+        <button type="button" class="pill-btn" data-region="Америка">🗽 Америка</button>
+        <button type="button" class="pill-btn" data-region="Африка">🦁 Африка</button>
+        <button type="button" class="pill-btn" data-region="Океания">🏝️ Океания</button>
+      </div>
+
+      <!-- Выбор длины раунда -->
+      <div class="section-label">
+        <span>3. Формат раунда</span>
+      </div>
+      <div class="pill-group" id="lengthSelector">
+        <button type="button" class="pill-btn active" data-length="10">🎯 10 вопросов</button>
+        <button type="button" class="pill-btn" data-length="20">🚀 20 вопросов</button>
+        <button type="button" class="pill-btn" data-length="survival">❤️ Выживание</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnStartGame">
+        <span>Начать игру</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- 2. ИГРОВОЙ ЭКРАН -->
+    <section id="screenGame" class="card game-card hidden">
+      <div>
+        <div class="game-top-bar">
+          <button type="button" class="btn-quit" id="btnQuitGame" title="Завершить раунд">✕</button>
+          <div class="progress-track">
+            <div class="progress-fill" id="gameProgressBar" style="width: 0%;"></div>
+          </div>
+          <div class="hud-badges">
+            <div class="hud-badge streak" id="hudStreak" title="Серия правильных ответов">🔥 0</div>
+            <div class="hud-badge" id="hudLives" title="Оставшиеся жизни" style="display:none;">❤️❤️❤️</div>
+            <div class="hud-badge" id="hudScore" title="Очки">⭐ 0</div>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-type-tag" id="qTypeTag">Крупнейший город страны</div>
+          <div class="question-visual" id="qVisual">🇹🇷</div>
+          <div class="question-main-text" id="qMainText">Турция</div>
+          <div class="question-sub-text" id="qSubText">Регион: Азия • Вопрос 1 из 10</div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid">
+          <!-- Варианты ответов генерируются динамически -->
+        </div>
+      </div>
+
+      <!-- Панель обратной связи и фактов после ответа -->
+      <div id="feedbackPanel" class="feedback-panel hidden">
+        <div class="feedback-header">
+          <div class="feedback-title" id="fbTitle">✅ Верно! +100 очков</div>
+          <div class="wow-badge hidden" id="fbWowBadge">💡 Город ≠ Столица!</div>
+        </div>
+        <div class="feedback-details">
+          <div class="fact-grid" id="fbFactGrid"></div>
+          <div class="fact-note" id="fbFactNote"></div>
+        </div>
+        <div class="next-btn-wrap">
+          <button type="button" class="btn-primary" id="btnNextQuestion">
+            <span>Следующий вопрос</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="kbd-hint">
+        Клавиатура: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> для ответа, <kbd>Enter</kbd> или <kbd>Пробел</kbd> — далее
+      </div>
+    </section>
+
+    <!-- 3. ЭКРАН РЕЗУЛЬТАТОВ -->
+    <section id="screenResult" class="card hidden">
+      <div class="result-hero">
+        <div class="rank-trophy" id="resTrophy">🏆</div>
+        <h2 class="rank-title" id="resRankTitle">Профессор географии</h2>
+        <p class="rank-subtitle" id="resRankSub">Блестящий результат! Вы отлично ориентируетесь на карте мира.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-box-val" id="resScore">0</div>
+          <div class="stat-box-lbl">Очки</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" id="resAccuracy">0%</div>
+          <div class="stat-box-lbl">Точность</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" id="resBestStreak">0</div>
+          <div class="stat-box-lbl">Макс. серия</div>
+        </div>
+      </div>
+
+      <div id="mistakesSection" class="hidden">
+        <div class="section-label">
+          <span>Разбор ошибок</span>
+          <span id="mistakesCountBadge" style="color:var(--danger);">0</span>
+        </div>
+        <div class="mistakes-list" id="mistakesList"></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-primary" id="btnPlayAgain">
+          <span>🔄 Сыграть ещё раз</span>
+        </button>
+        <button type="button" class="btn-secondary" id="btnBackToMenu">
+          <span>⚙️ Настройки игры</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. ВКЛАДКА АТЛАСА МИРА -->
+    <section id="screenAtlas" class="card hidden">
+      <div class="atlas-header-bar">
+        <div class="atlas-title">
+          <span>📖</span>
+          <span>Атлас мира</span>
+        </div>
+        <span class="stat-pill" id="atlasCountBadge">195 стран</span>
+      </div>
+
+      <div class="atlas-controls">
+        <input type="search" class="search-input" id="atlasSearch" placeholder="Поиск страны, города или столицы..." />
+        <div class="atlas-filters-row">
+          <select class="atlas-filter-select" id="atlasRegionFilter" aria-label="Фильтр по региону">
+            <option value="Все">🌐 Все регионы</option>
+            <option value="Европа">🏰 Европа</option>
+            <option value="Азия">🏯 Азия</option>
+            <option value="Америка">🗽 Америка</option>
+            <option value="Африка">🦁 Африка</option>
+            <option value="Океания">🏝️ Океания</option>
+          </select>
+          <select class="atlas-filter-select" id="atlasSpecialFilter" aria-label="Фильтр по статусу">
+            <option value="all">Все страны</option>
+            <option value="diff">Город ≠ Столица</option>
+            <option value="mastered">✅ Изученные</option>
+            <option value="unmastered">⏳ Неизученные</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="atlas-body" id="atlasList"></div>
+    </section>
+
+    <!-- 5. ВКЛАДКА СТАТИСТИКИ И ПРОГРЕССА -->
+    <section id="screenStats" class="card hidden">
+      <div class="atlas-header-bar">
+        <div class="atlas-title">
+          <span>📊</span>
+          <span>Статистика</span>
+        </div>
+      </div>
+
+      <div class="stats-hero-card">
+        <div class="stats-hero-top">
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; opacity:0.9; text-transform:uppercase;">Изучено стран мира</div>
+            <div class="stats-big-num" id="statsMasteredBig">0 / 195</div>
+          </div>
+          <div style="font-size:2.4rem;">🌍</div>
+        </div>
+        <div class="mini-progress-bar">
+          <div class="mini-progress-fill" id="statsProgressFill" style="width: 0%;"></div>
+        </div>
+        <div style="font-size:0.8rem; font-weight:700; margin-top:8px; opacity:0.95;" id="statsProgressLabel">
+          Освоено 0% планеты. Отвечайте правильно, чтобы открыть все страны!
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-box-val" id="statsBestScore">0</div>
+          <div class="stat-box-lbl">Рекорд очков</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" id="statsGamesPlayed">0</div>
+          <div class="stat-box-lbl">Сыграно раундов</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" id="statsTotalCorrect">0</div>
+          <div class="stat-box-lbl">Верных ответов</div>
+        </div>
+      </div>
+
+      <div class="section-label">
+        <span>Прогресс по континентам</span>
+      </div>
+      <div class="region-stats-list" id="regionStatsList"></div>
+
+      <button type="button" class="btn-secondary" id="btnAskResetProgress" style="width:100%; color:var(--danger); border-color:var(--danger-border);">
+        <span>🗑️ Сбросить прогресс</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (MOBILE TAB BAR)
+       ======================================================================== -->
+  <nav class="tab-bar" id="bottomTabBar" aria-label="Основная навигация">
+    <button type="button" class="tab-item" data-tab="play" id="tabPlay">
+      <span class="tab-icon">🎮</span>
+      <span class="tab-label">Играть</span>
+    </button>
+    <button type="button" class="tab-item active" data-tab="settings" id="tabSettings">
+      <span class="tab-icon">⚙️</span>
+      <span class="tab-label">Режимы</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="atlas" id="tabAtlas">
+      <span class="tab-icon">📖</span>
+      <span class="tab-label">Атлас</span>
+    </button>
+    <button type="button" class="tab-item" data-tab="stats" id="tabStats">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">Прогресс</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ СБРОСА ПРОГРЕССА
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resetConfirmModal">
+    <div class="confirm-box">
+      <div style="font-size:2.4rem; margin-bottom:8px;">⚠️</div>
+      <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:6px;">Сбросить весь прогресс?</h3>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:18px;">
+        Все изученные страны, рекорд очков и статистика раундов будут обнулены.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn-secondary" id="btnCancelReset">Отмена</button>
+        <button type="button" class="btn-primary" id="btnConfirmReset" style="background:var(--danger); box-shadow:0 4px 0 var(--danger-shadow);">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       БАЗА ДАННЫХ: 195 ГОСУДАРСТВ МИРА (ВСЕ ЧЛЕНЫ ООН + НАБЛЮДАТЕЛИ ВАТИКАН И ПАЛЕСТИНА)
+       ========================================================================== */
+    const COUNTRIES_DB = [
+      // ==================== ЕВРОПА (44 страны) ====================
+      { c: "Россия", f: "🇷🇺", r: "Европа", lg: "Москва", pop: "13,1 млн чел.", cap: null, o: ["Санкт-Петербург", "Новосибирск", "Екатеринбург", "Казань"], n: "Крупнейший город Европы и самый северный мегаполис Земли с населением более 13 миллионов человек." },
+      { c: "Германия", f: "🇩🇪", r: "Европа", lg: "Берлин", pop: "3,8 млн чел.", cap: null, o: ["Гамбург", "Мюнхен", "Кёльн", "Франкфурт-на-Майне"], n: "Берлин почти вдвое превосходит по населению второй город страны — портовый Гамбург (1,9 млн)." },
+      { c: "Великобритания", f: "🇬🇧", r: "Европа", lg: "Лондон", pop: "8,9 млн чел.", cap: null, o: ["Бирмингем", "Манчестер", "Глазго", "Ливерпуль"], n: "Лондон — крупнейший город Великобритании и один из главных финансовых центров планеты." },
+      { c: "Франция", f: "🇫🇷", r: "Европа", lg: "Париж", pop: "2,1 млн чел. (агл. 11 млн)", cap: null, o: ["Марсель", "Лион", "Тулуза", "Ницца"], n: "В границах самого Парижа живёт около 2,1 млн человек, но агломерация Большой Париж насчитывает свыше 11 млн." },
+      { c: "Италия", f: "🇮🇹", r: "Европа", lg: "Рим", pop: "2,8 млн чел.", cap: null, o: ["Милан", "Неаполь", "Турин", "Палермо"], n: "Рим — крупнейший по населению муниципалитет Италии, хотя экономическим мотором страны часто называют Милан." },
+      { c: "Испания", f: "🇪🇸", r: "Европа", lg: "Мадрид", pop: "3,3 млн чел.", cap: null, o: ["Барселона", "Валенсия", "Севилья", "Сарагоса"], n: "Мадрид — самая высоко расположенная столица Евросоюза (около 650 м над уровнем моря) и крупнейший город Испании." },
+      { c: "Украина", f: "🇺🇦", r: "Европа", lg: "Киев", pop: "2,9 млн чел.", cap: null, o: ["Харьков", "Одесса", "Днепр", "Львов"], n: "Киев расположен на берегах Днепра и является крупнейшим городом Украины." },
+      { c: "Польша", f: "🇵🇱", r: "Европа", lg: "Варшава", pop: "1,86 млн чел.", cap: null, o: ["Краков", "Вроцлав", "Лодзь", "Познань"], n: "Варшава стала столицей в 1596 году вместо Кракова и сегодня уверенно лидирует по населению." },
+      { c: "Румыния", f: "🇷🇴", r: "Европа", lg: "Бухарест", pop: "1,72 млн чел.", cap: null, o: ["Клуж-Напока", "Тимишоара", "Яссы", "Констанца"], n: "Бухарест иногда называют «Маленьким Парижем» за архитектуру конца XIX века." },
+      { c: "Нидерланды", f: "🇳🇱", r: "Европа", lg: "Амстердам", pop: "920 тыс. чел.", cap: null, o: ["Роттердам", "Гаага", "Утрехт", "Эйндховен"], n: "Амстердам — официальная столица и крупнейший город, хотя правительство и парламент заседают в Гааге." },
+      { c: "Бельгия", f: "🇧🇪", r: "Европа", lg: "Брюссель", pop: "1,22 млн чел. (регион)", cap: null, o: ["Антверпен", "Гент", "Шарлеруа", "Брюгге"], n: "Как отдельная коммуна крупнейшим городом является Антверпен, но столичный регион Брюссель образует единый мегаполис свыше 1,2 млн." },
+      { c: "Чехия", f: "🇨🇿", r: "Европа", lg: "Прага", pop: "1,35 млн чел.", cap: null, o: ["Брно", "Острава", "Пльзень", "Либерец"], n: "Прага более чем в три раза крупнее второго города Чехии — Брно." },
+      { c: "Греция", f: "🇬🇷", r: "Европа", lg: "Афины", pop: "3,1 млн чел. (агл.)", cap: null, o: ["Салоники", "Патры", "Ираклион", "Лариса"], n: "В агломерации Афин проживает почти треть всего населения Греции." },
+      { c: "Португалия", f: "🇵🇹", r: "Европа", lg: "Лиссабон", pop: "545 тыс. чел. (агл. 2,8 млн)", cap: null, o: ["Порту", "Брага", "Коимбра", "Фару"], n: "Лиссабон — самая западная столица континентальной Европы." },
+      { c: "Швеция", f: "🇸🇪", r: "Европа", lg: "Стокгольм", pop: "985 тыс. чел.", cap: null, o: ["Гётеборг", "Мальмё", "Уппсала", "Вестерос"], n: "Стокгольм раскинулся на 14 островах в месте соединения озера Меларен с Балтийским морем." },
+      { c: "Венгрия", f: "🇭🇺", r: "Европа", lg: "Будапешт", pop: "1,75 млн чел.", cap: null, o: ["Дебрецен", "Сегед", "Мишкольц", "Печ"], n: "Будапешт образовался в 1873 году при слиянии городов Буда, Обуда и Пешт." },
+      { c: "Австрия", f: "🇦🇹", r: "Европа", lg: "Вена", pop: "2,0 млн чел.", cap: null, o: ["Грац", "Линц", "Зальцбург", "Инсбрук"], n: "В Вене живёт почти каждый четвёртый житель Австрии — второй город Грац насчитывает около 300 тыс." },
+      { c: "Беларусь", f: "🇧🇾", r: "Европа", lg: "Минск", pop: "2,0 млн чел.", cap: null, o: ["Гомель", "Гродно", "Витебск", "Брест"], n: "Минск почти в четыре раза крупнее второго по численности города страны — Гомеля." },
+      { c: "Швейцария", f: "🇨🇭", r: "Европа", lg: "Цюрих", pop: "440 тыс. чел. (агл. 1,4 млн)", cap: "Берн", o: ["Женева", "Базель", "Лозанна", "Берн"], n: "У Швейцарии юридически нет официальной столицы (Берн — «федеральный город»), а крупнейший мегаполис — Цюрих." },
+      { c: "Болгария", f: "🇧🇬", r: "Европа", lg: "София", pop: "1,28 млн чел.", cap: null, o: ["Пловдив", "Варна", "Бургас", "Русе"], n: "София расположена у подножия горного массива Витоша на западе Болгарии." },
+      { c: "Дания", f: "🇩🇰", r: "Европа", lg: "Копенгаген", pop: "650 тыс. чел. (агл. 1,35 млн)", cap: null, o: ["Орхус", "Оденсе", "Ольборг", "Эсбьерг"], n: "Копенгаген расположен на островах Зеландия и Амагер и соединён Эресуннским мостом со Швецией." },
+      { c: "Финляндия", f: "🇫🇮", r: "Европа", lg: "Хельсинки", pop: "665 тыс. чел.", cap: null, o: ["Эспоо", "Тампере", "Вантаа", "Турку"], n: "Хельсинки — самая северная столица континентальной Европы." },
+      { c: "Словакия", f: "🇸🇰", r: "Европа", lg: "Братислава", pop: "475 тыс. чел.", cap: null, o: ["Кошице", "Прешов", "Жилина", "Нитра"], n: "Братислава — единственная столица мира, граничащая сразу с двумя государствами (Австрией и Венгрией)." },
+      { c: "Норвегия", f: "🇳🇴", r: "Европа", lg: "Осло", pop: "710 тыс. чел.", cap: null, o: ["Берген", "Тронхейм", "Ставангер", "Драммен"], n: "Осло находится в глубине живописного Осло-фьорда на юге Норвегии." },
+      { c: "Ирландия", f: "🇮🇪", r: "Европа", lg: "Дублин", pop: "590 тыс. чел. (агл. 1,4 млн)", cap: null, o: ["Корк", "Лимерик", "Голуэй", "Уотерфорд"], n: "В Большом Дублине проживает более четверти населения Республики Ирландия." },
+      { c: "Хорватия", f: "🇭🇷", r: "Европа", lg: "Загреб", pop: "770 тыс. чел.", cap: null, o: ["Сплит", "Риека", "Осиек", "Задар"], n: "Загреб находится в континентальной части Хорватии, вдали от Адриатического побережья." },
+      { c: "Молдова", f: "🇲🇩", r: "Европа", lg: "Кишинёв", pop: "680 тыс. чел.", cap: null, o: ["Тирасполь", "Бельцы", "Бендеры", "Кагул"], n: "Кишинёв расположен на реке Бык и является главным экономическим центром Молдовы." },
+      { c: "Босния и Герцеговина", f: "🇧🇦", r: "Европа", lg: "Сараево", pop: "275 тыс. чел.", cap: null, o: ["Баня-Лука", "Тузла", "Зеница", "Мостар"], n: "Сараево окружено Динарским нагорьем и принимало зимнюю Олимпиаду 1984 года." },
+      { c: "Албания", f: "🇦🇱", r: "Европа", lg: "Тирана", pop: "520 тыс. чел.", cap: null, o: ["Дуррес", "Влёра", "Эльбасан", "Шкодер"], n: "Тирана стала столицей Албании в 1920 году и с тех пор выросла в десятки раз." },
+      { c: "Литва", f: "🇱🇹", r: "Европа", lg: "Вильнюс", pop: "590 тыс. чел.", cap: null, o: ["Каунас", "Клайпеда", "Шяуляй", "Паневежис"], n: "Вильнюс — крупнейший город стран Балтии по площади и второй по населению после Риги." },
+      { c: "Северная Македония", f: "🇲🇰", r: "Европа", lg: "Скопье", pop: "526 тыс. чел.", cap: null, o: ["Битола", "Куманово", "Прилеп", "Тетово"], n: "В Скопье проживает более четверти всех жителей Северной Македонии." },
+      { c: "Словения", f: "🇸🇮", r: "Европа", lg: "Любляна", pop: "295 тыс. чел.", cap: null, o: ["Марибор", "Целе", "Крань", "Копер"], n: "Любляна — одна из самых зелёных и компактных столиц Европы." },
+      { c: "Латвия", f: "🇱🇻", r: "Европа", lg: "Рига", pop: "605 тыс. чел.", cap: null, o: ["Даугавпилс", "Лиепая", "Елгава", "Юрмала"], n: "Рига — крупнейший по населению город стран Балтии." },
+      { c: "Эстония", f: "🇪🇪", r: "Европа", lg: "Таллин", pop: "455 тыс. чел.", cap: null, o: ["Тарту", "Нарва", "Пярну", "Кохтла-Ярве"], n: "Таллин расположен на берегу Финского залива всего в 80 км к югу от Хельсинки." },
+      { c: "Черногория", f: "🇲🇪", r: "Европа", lg: "Подгорица", pop: "185 тыс. чел.", cap: null, o: ["Никшич", "Плевля", "Биело-Поле", "Бар"], n: "Подгорица — административная столица и крупнейший город, хотя исторической столицей считается Цетине." },
+      { c: "Люксембург", f: "🇱🇺", r: "Европа", lg: "Люксембург", pop: "132 тыс. чел.", cap: null, o: ["Эш-сюр-Альзетт", "Дифферданж", "Дюделанж", "Эттельбрюк"], n: "Город Люксембург известен своими древними укреплениями и статусом одного из центров институтов ЕС." },
+      { c: "Мальта", f: "🇲🇹", r: "Европа", lg: "Сан-Пауль-иль-Бахар", pop: "32 тыс. чел.", cap: "Валлетта", o: ["Биркиркара", "Моста", "Слима", "Валлетта"], n: "Столица Мальты Валлетта насчитывает всего около 5 тысяч жителей, а крупнейшим городом стал курортный Сан-Пауль-иль-Бахар." },
+      { c: "Исландия", f: "🇮🇸", r: "Европа", lg: "Рейкьявик", pop: "140 тыс. чел.", cap: null, o: ["Коупавогюр", "Хабнарфьордюр", "Акюрейри", "Кеблавик"], n: "Рейкьявик — самая северная столица суверенного государства в мире." },
+      { c: "Андорра", f: "🇦🇩", r: "Европа", lg: "Андорра-ла-Велья", pop: "23 тыс. чел.", cap: null, o: ["Эскальдес-Энгордань", "Энкамп", "Сан-Жулиа-де-Лория", "Ла-Масана"], n: "Андорра-ла-Велья — самая высокогорная столица Европы (1023 метра над уровнем моря)." },
+      { c: "Монако", f: "🇲🇨", r: "Европа", lg: "Монако", pop: "39 тыс. чел.", cap: null, o: ["Монте-Карло", "Ла-Кондамин", "Фонвьей", "Монегетти"], n: "Княжество Монако является городом-государством и самой густонаселённой страной мира." },
+      { c: "Лихтенштейн", f: "🇱🇮", r: "Европа", lg: "Шан", pop: "6,0 тыс. чел.", cap: "Вадуц", o: ["Вадуц", "Тризен", "Бальцерс", "Эшен"], n: "Шан — крупнейшая коммуна Лихтенштейна, немного опережающая столицу Вадуц по числу жителей." },
+      { c: "Сан-Марино", f: "🇸🇲", r: "Европа", lg: "Серравалле", pop: "11,2 тыс. чел.", cap: "Сан-Марино", o: ["Борго-Маджоре", "Сан-Марино", "Доманьяно", "Фьорентино"], n: "Крупнейший населённый пункт республики — Серравалле, а столица Сан-Марино расположена на вершине горы Титано." },
+      { c: "Ватикан", f: "🇻🇦", r: "Европа", lg: "Ватикан", pop: "800 чел.", cap: null, o: ["Рим (окружает)", "Кастель-Гандольфо", "Остия", "Тиволи"], n: "Ватикан — самое маленькое признанное государство мира по площади (0,44 км²) и населению." },
+      { c: "Сербия", f: "🇷🇸", r: "Европа", lg: "Белград", pop: "1,38 млн чел.", cap: null, o: ["Нови-Сад", "Ниш", "Крагуевац", "Суботица"], n: "Белград стоит у слияния рек Сава и Дунай и является одним из древнейших городов Европы." },
+
+      // ==================== АЗИЯ (48 стран) ====================
+      { c: "Китай", f: "🇨🇳", r: "Азия", lg: "Шанхай", pop: "24,9 млн чел.", cap: "Пекин", o: ["Пекин", "Чунцин", "Гуанчжоу", "Шэньчжэнь"], n: "Шанхай — крупнейший по населению собственно город Китая и главный финансовый центр страны, а столица — Пекин." },
+      { c: "Индия", f: "🇮🇳", r: "Азия", lg: "Мумбаи", pop: "21,3 млн чел. (агл.)", cap: "Нью-Дели", o: ["Дели", "Бангалор", "Калькутта", "Ченнаи"], n: "Мумбаи (бывший Бомбей) — финансовая столица и крупнейший город Индии, хотя агломерация Дели стремительно догоняет его." },
+      { c: "Япония", f: "🇯🇵", r: "Азия", lg: "Токио", pop: "14,0 млн чел. (агл. 37 млн)", cap: null, o: ["Иокогама", "Осака", "Нагоя", "Саппоро"], n: "Агломерация Большого Токио — крупнейшая городская агломерация в истории человечества (около 37 млн человек)." },
+      { c: "Индонезия", f: "🇮🇩", r: "Азия", lg: "Джакарта", pop: "10,6 млн чел.", cap: null, o: ["Сурабая", "Бандунг", "Медан", "Семаранг"], n: "Джакарта на острове Ява — крупнейший мегаполис Юго-Восточной Азии (Индонезия строит новую столицу Нусантару на Калимантане)." },
+      { c: "Пакистан", f: "🇵🇰", r: "Азия", lg: "Карачи", pop: "17,2 млн чел.", cap: "Исламабад", o: ["Лахор", "Фейсалабад", "Равалпинди", "Исламабад"], n: "Портовый Карачи на берегу Аравийского моря более чем в 10 раз крупнее специально построенной столицы Исламабада." },
+      { c: "Бангладеш", f: "🇧🇩", r: "Азия", lg: "Дакка", pop: "22,5 млн чел. (агл.)", cap: null, o: ["Читтагонг", "Кхулна", "Раджшахи", "Силхет"], n: "Дакка — один из самых густонаселённых и быстрорастущих мегаполисов мира." },
+      { c: "Филиппины", f: "🇵🇭", r: "Азия", lg: "Кесон-Сити", pop: "2,96 млн чел.", cap: "Манила", o: ["Манила", "Давао", "Калоокан", "Себу"], n: "Кесон-Сити входит в столичный регион Большая Манила, но как отдельный город превосходит саму Манилу по числу жителей." },
+      { c: "Вьетнам", f: "🇻🇳", r: "Азия", lg: "Хошимин", pop: "9,3 млн чел.", cap: "Ханой", o: ["Ханой", "Хайфон", "Дананг", "Кантхо"], n: "Хошимин (бывший Сайгон) на юге страны — экономический центр и крупнейший город Вьетнама, а столица Ханой находится на севере." },
+      { c: "Турция", f: "🇹🇷", r: "Азия", lg: "Стамбул", pop: "15,9 млн чел.", cap: "Анкара", o: ["Анкара", "Измир", "Бурса", "Анталья"], n: "Стамбул — единственный мегаполис мира, расположенный сразу в Европе и Азии; в 1923 году столицей стала Анкара." },
+      { c: "Иран", f: "🇮🇷", r: "Азия", lg: "Тегеран", pop: "9,4 млн чел.", cap: null, o: ["Мешхед", "Исфахан", "Кередж", "Шираз"], n: "Тегеран раскинулся у южного подножия горного хребта Эльбурс." },
+      { c: "Таиланд", f: "🇹🇭", r: "Азия", lg: "Бангкок", pop: "10,7 млн чел.", cap: null, o: ["Нонтхабури", "Паккрет", "Хатъяй", "Чиангмай"], n: "Бангкок — абсолютный лидер Таиланда: он превосходит второй город страны по населению более чем в 20 раз." },
+      { c: "Мьянма", f: "🇲🇲", r: "Азия", lg: "Янгон", pop: "5,5 млн чел.", cap: "Нейпьидо", o: ["Мандалай", "Нейпьидо", "Моламьяйн", "Баго"], n: "В 2005 году власти Мьянмы перенесли столицу из многомиллионного Янгона в специально построенный город Нейпьидо." },
+      { c: "Республика Корея", f: "🇰🇷", r: "Азия", lg: "Сеул", pop: "9,6 млн чел.", cap: null, o: ["Пусан", "Инчхон", "Тэгу", "Тэджон"], n: "В столичном регионе Сеул—Инчхон—Кёнгидо проживает половина всего населения Южной Кореи." },
+      { c: "Ирак", f: "🇮🇶", r: "Азия", lg: "Багдад", pop: "7,7 млн чел.", cap: null, o: ["Басра", "Мосул", "Эрбиль", "Киркук"], n: "Багдад стоит на берегах реки Тигр и в Средние века был крупнейшим городом мира." },
+      { c: "Афганистан", f: "🇦🇫", r: "Азия", lg: "Кабул", pop: "4,6 млн чел.", cap: null, o: ["Кандагар", "Герат", "Мазари-Шариф", "Джелалабад"], n: "Кабул расположен в высокогорной долине на высоте около 1800 метров над уровнем моря." },
+      { c: "Саудовская Аравия", f: "🇸🇦", r: "Азия", lg: "Эр-Рияд", pop: "7,6 млн чел.", cap: null, o: ["Джидда", "Мекка", "Медина", "Даммам"], n: "Эр-Рияд — крупнейший город Аравийского полуострова, выросший посреди пустынного плато Неджд." },
+      { c: "Узбекистан", f: "🇺🇿", r: "Азия", lg: "Ташкент", pop: "3,0 млн чел.", cap: null, o: ["Самарканд", "Наманган", "Андижан", "Бухара"], n: "Ташкент — самый населённый город всей Центральной Азии." },
+      { c: "Малайзия", f: "🇲🇾", r: "Азия", lg: "Куала-Лумпур", pop: "1,98 млн чел. (агл. 8,4 млн)", cap: null, o: ["Джорджтаун", "Ипох", "Джохор-Бару", "Кучинг"], n: "Куала-Лумпур — крупнейший город Малайзии, а административный центр правительства перенесён в соседнюю Путраджаю." },
+      { c: "Йемен", f: "🇾🇪", r: "Азия", lg: "Сана", pop: "3,2 млн чел.", cap: null, o: ["Аден", "Таиз", "Ходейда", "Ибб"], n: "Сана — одна из древнейших непрерывно населённых столиц мира, расположенная на высоте 2200 метров." },
+      { c: "Непал", f: "🇳🇵", r: "Азия", lg: "Катманду", pop: "1,5 млн чел. (агл.)", cap: null, o: ["Покхара", "Лалитпур", "Бхаратпур", "Биратнагар"], n: "Катманду находится в живописной горной котловине Гималаев." },
+      { c: "КНДР", f: "🇰🇵", r: "Азия", lg: "Пхеньян", pop: "3,1 млн чел.", cap: null, o: ["Хамхын", "Чхонджин", "Нампхо", "Вонсан"], n: "Пхеньян стоит на реке Тэдонган в западной части Корейского полуострова." },
+      { c: "Шри-Ланка", f: "🇱🇰", r: "Азия", lg: "Коломбо", pop: "750 тыс. чел. (агл. 2,3 млн)", cap: "Шри-Джаяварденепура-Котте", o: ["Дехивала", "Моратува", "Канди", "Негомбо"], n: "Официальная столица Шри-Ланки — пригород Шри-Джаяварденепура-Котте, тогда как крупнейшим городом и портом остаётся Коломбо." },
+      { c: "Казахстан", f: "🇰🇿", r: "Азия", lg: "Алматы", pop: "2,2 млн чел.", cap: "Астана", o: ["Астана", "Шымкент", "Актобе", "Караганда"], n: "Столица Казахстана в 1997 году переехала в Астану, но крупнейшим мегаполисом страны остаётся южный Алматы." },
+      { c: "Сирия", f: "🇸🇾", r: "Азия", lg: "Дамаск", pop: "2,5 млн чел. (агл.)", cap: null, o: ["Алеппо", "Хомс", "Латакия", "Хама"], n: "Дамаск и Алеппо претендуют на звание древнейших постоянно обитаемых городов планеты." },
+      { c: "Камбоджа", f: "🇰🇭", r: "Азия", lg: "Пномпень", pop: "2,3 млн чел.", cap: null, o: ["Сиемреап", "Баттамбанг", "Сиануквиль", "Пойпет"], n: "Пномпень расположен у слияния рек Меконг, Тонлесап и Бассак." },
+      { c: "Иордания", f: "🇯🇴", r: "Азия", lg: "Амман", pop: "4,0 млн чел. (агл.)", cap: null, o: ["Эз-Зарка", "Ирбид", "Русейфа", "Акаба"], n: "В агломерации Аммана проживает почти 40% населения Иордании." },
+      { c: "Азербайджан", f: "🇦🇿", r: "Азия", lg: "Баку", pop: "2,35 млн чел.", cap: null, o: ["Сумгаит", "Гянджа", "Мингечевир", "Хырдалан"], n: "Баку — крупнейший город на побережье Каспийского моря и самая низко расположенная столица мира (-28 м ниже уровня моря)." },
+      { c: "ОАЭ", f: "🇦🇪", r: "Азия", lg: "Дубай", pop: "3,6 млн чел.", cap: "Абу-Даби", o: ["Абу-Даби", "Шарджа", "Аль-Айн", "Аджман"], n: "Столица ОАЭ — богатый нефтью Абу-Даби, а самым населённым городом и туристическим хабом является Дубай." },
+      { c: "Таджикистан", f: "🇹🇯", r: "Азия", lg: "Душанбе", pop: "1,2 млн чел.", cap: null, o: ["Худжанд", "Бохтар", "Куляб", "Истаравшан"], n: "Душанбе расположен в Гиссарской долине и получил название в честь дня недели («понедельник»)." },
+      { c: "Израиль", f: "🇮🇱", r: "Азия", lg: "Иерусалим", pop: "980 тыс. чел.", cap: null, o: ["Тель-Авив", "Хайфа", "Ришон-ле-Цион", "Петах-Тиква"], n: "Иерусалим — крупнейший город Израиля по муниципальным границам, а Тель-Авив — центр крупнейшей городской агломерации Гуш-Дан." },
+      { c: "Лаос", f: "🇱🇦", r: "Азия", lg: "Вьентьян", pop: "950 тыс. чел.", cap: null, o: ["Паксе", "Саваннакхет", "Луангпхабанг", "Тхакхэк"], n: "Вьентьян стоит на левом берегу реки Меконг прямо на границе с Таиландом." },
+      { c: "Кыргызстан", f: "🇰🇬", r: "Азия", lg: "Бишкек", pop: "1,15 млн чел.", cap: null, o: ["Ош", "Джалал-Абад", "Каракол", "Токмок"], n: "Бишкек раскинулся в Чуйской долине у северного подножия хребта Киргизский Алатау." },
+      { c: "Туркменистан", f: "🇹🇲", r: "Азия", lg: "Ашхабад", pop: "1,03 млн чел.", cap: null, o: ["Туркменабад", "Дашогуз", "Мары", "Балканабад"], n: "Ашхабад занесён в Книгу рекордов Гиннесса как город с самой высокой плотностью зданий из белого мрамора." },
+      { c: "Сингапур", f: "🇸🇬", r: "Азия", lg: "Сингапур", pop: "5,9 млн чел.", cap: null, o: ["Джуронг", "Тампинс", "Вудлендс", "Сентоса"], n: "Сингапур — процветающий островной город-государство у южной оконечности полуострова Малакка." },
+      { c: "Ливан", f: "🇱🇧", r: "Азия", lg: "Бейрут", pop: "2,4 млн чел. (агл.)", cap: null, o: ["Триполи", "Сайда", "Тир", "Захле"], n: "Бейрут расположен на полуострове в восточной части Средиземного моря." },
+      { c: "Палестина", f: "🇵🇸", r: "Азия", lg: "Газа", pop: "650 тыс. чел.", cap: "Восточный Иерусалим / Рамалла", o: ["Хеврон", "Наблус", "Рамалла", "Хан-Юнис"], n: "Административным центром Палестинской национальной администрации является Рамалла, а крупнейшим городом исторически был город Газа." },
+      { c: "Оман", f: "🇴🇲", r: "Азия", lg: "Маскат", pop: "1,4 млн чел. (агл.)", cap: null, o: ["Салала", "Сохар", "Низва", "Сур"], n: "Маскат окружён скалистыми горами Аль-Хаджар и Оманским заливом." },
+      { c: "Кувейт", f: "🇰🇼", r: "Азия", lg: "Эль-Кувейт", pop: "3,1 млн чел. (агл.)", cap: null, o: ["Эль-Джахра", "Хавалли", "Эль-Ахмади", "Эль-Фарвания"], n: "В агломерации Эль-Кувейта сосредоточено почти всё население эмирата." },
+      { c: "Грузия", f: "🇬🇪", r: "Азия", lg: "Тбилиси", pop: "1,24 млн чел.", cap: null, o: ["Батуми", "Кутаиси", "Рустави", "Гори"], n: "Тбилиси стоит на берегах реки Куры (Мтквари) и славится своими серными источниками." },
+      { c: "Монголия", f: "🇲🇳", r: "Азия", lg: "Улан-Батор", pop: "1,65 млн чел.", cap: null, o: ["Эрдэнэт", "Дархан", "Чойбалсан", "Мурэн"], n: "В Улан-Баторе живёт почти половина населения всей Монголии; это также самая холодная столица мира по среднегодовой температуре." },
+      { c: "Армения", f: "🇦🇲", r: "Азия", lg: "Ереван", pop: "1,1 млн чел.", cap: null, o: ["Гюмри", "Ванадзор", "Вагаршапат", "Абовян"], n: "Ереван старше Рима на 29 лет (основан как крепость Эребуни в 782 году до н. э.)." },
+      { c: "Катар", f: "🇶🇦", r: "Азия", lg: "Доха", pop: "1,18 млн чел.", cap: null, o: ["Эр-Райян", "Эль-Вакра", "Эль-Хаур", "Лусаил"], n: "В Дохе и её пригородах проживает более 80% населения Катара." },
+      { c: "Бахрейн", f: "🇧🇭", r: "Азия", lg: "Манама", pop: "200 тыс. чел. (агл. 700 тыс.)", cap: null, o: ["Эр-Рифа", "Мухаррак", "Хамад", "Иса"], n: "Манама расположена на северо-восточной оконечности главного острова Бахрейн." },
+      { c: "Восточный Тимор", f: "🇹🇱", r: "Азия", lg: "Дили", pop: "280 тыс. чел.", cap: null, o: ["Баукау", "Мальяна", "Ликиса", "Эрмера"], n: "Дили — главный порт и столица первого нового суверенного государства XXI века (с 2002 года)." },
+      { c: "Кипр", f: "🇨🇾", r: "Азия", lg: "Никосия", pop: "330 тыс. чел. (агл.)", cap: null, o: ["Лимасол", "Ларнака", "Пафос", "Фамагуста"], n: "Никосия — единственная в мире разделённая столица (между Республикой Кипр и Северным Кипром)." },
+      { c: "Бутан", f: "🇧🇹", r: "Азия", lg: "Тхимпху", pop: "115 тыс. чел.", cap: null, o: ["Пхунчхолинг", "Паро", "Гелепху", "Самдруп-Джонгхар"], n: "Тхимпху — одна из немногих столиц мира, где движение регулируют не светофоры, а регулировщики в белых перчатках." },
+      { c: "Мальдивы", f: "🇲🇻", r: "Азия", lg: "Мале", pop: "212 тыс. чел.", cap: null, o: ["Адду", "Фувахмулах", "Кулхудуффуши", "Тхинадху"], n: "Мале занимает почти всю площадь одноимённого атолла и является одним из самых густонаселённых островов мира." },
+      { c: "Бруней", f: "🇧🇳", r: "Азия", lg: "Бандар-Сери-Бегаван", pop: "100 тыс. чел.", cap: null, o: ["Куала-Белайт", "Сериа", "Тутонг", "Бангар"], n: "Столица Брунея известна великолепными мечетями с золотыми куполами и деревней на сваях Кампонг-Айер." },
+
+      // ==================== АМЕРИКА (35 стран) ====================
+      { c: "США", f: "🇺🇸", r: "Америка", lg: "Нью-Йорк", pop: "8,3 млн чел. (агл. 19,5 млн)", cap: "Вашингтон", o: ["Лос-Анджелес", "Чикаго", "Хьюстон", "Вашингтон"], n: "Столица США — Вашингтон (округ Колумбия), но крупнейшим мегаполисом и финансовым центром страны является Нью-Йорк." },
+      { c: "Бразилия", f: "🇧🇷", r: "Америка", lg: "Сан-Паулу", pop: "11,5 млн чел.", cap: "Бразилиа", o: ["Рио-де-Жанейро", "Бразилиа", "Салвадор", "Форталеза"], n: "Сан-Паулу — крупнейший город всего Южного полушария. Столица Бразилиа была построена с нуля в 1960 году." },
+      { c: "Мексика", f: "🇲🇽", r: "Америка", lg: "Мехико", pop: "9,2 млн чел. (агл. 21,8 млн)", cap: null, o: ["Тихуана", "Экатепек", "Гвадалахара", "Монтеррей"], n: "Мехико построен на месте древней столицы ацтеков Теночтитлана на высоте 2240 метров." },
+      { c: "Колумбия", f: "🇨🇴", r: "Америка", lg: "Богота", pop: "7,9 млн чел.", cap: null, o: ["Медельин", "Кали", "Барранкилья", "Картахена"], n: "Богота расположена на высокогорном плато в Андах на высоте 2640 метров." },
+      { c: "Аргентина", f: "🇦🇷", r: "Америка", lg: "Буэнос-Айрес", pop: "3,1 млн чел. (агл. 15,5 млн)", cap: null, o: ["Кордова", "Росарио", "Мендоса", "Ла-Плата"], n: "В агломерации Большой Буэнос-Айрес проживает около трети всего населения Аргентины." },
+      { c: "Канада", f: "🇨🇦", r: "Америка", lg: "Торонто", pop: "3,0 млн чел. (агл. 6,7 млн)", cap: "Оттава", o: ["Монреаль", "Калгари", "Оттава", "Ванкувер"], n: "Столица Канады — Оттава (около 1 млн жителей), а крупнейшим мегаполисом и деловым центром страны является Торонто." },
+      { c: "Перу", f: "🇵🇪", r: "Америка", lg: "Лима", pop: "10,1 млн чел.", cap: null, o: ["Арекипа", "Трухильо", "Чиклайо", "Куско"], n: "Лима — второй по величине пустынный город мира после Каира." },
+      { c: "Венесуэла", f: "🇻🇪", r: "Америка", lg: "Каракас", pop: "2,9 млн чел. (агл.)", cap: null, o: ["Маракайбо", "Валенсия", "Баркисимето", "Сьюдад-Гуаяна"], n: "Каракас лежит в горной долине, отделённой от Карибского моря хребтом Эль-Авила." },
+      { c: "Чили", f: "🇨🇱", r: "Америка", lg: "Сантьяго", pop: "6,3 млн чел. (агл.)", cap: null, o: ["Пуэнте-Альто", "Вальпараисо", "Консепсьон", "Антофагаста"], n: "В столичном регионе Сантьяго живёт почти 40% чилийцев, а парламент страны заседает в прибрежном Вальпараисо." },
+      { c: "Эквадор", f: "🇪🇨", r: "Америка", lg: "Гуаякиль", pop: "2,7 млн чел.", cap: "Кито", o: ["Кито", "Куэнка", "Санто-Доминго", "Манта"], n: "Портовый Гуаякиль на тихоокеанском побережье немного превосходит по населению высокогорную столицу Кито." },
+      { c: "Гватемала", f: "🇬🇹", r: "Америка", lg: "Гватемала", pop: "1,2 млн чел. (агл. 3,0 млн)", cap: null, o: ["Миско", "Вилья-Нуэва", "Кесальтенанго", "Эскуинтла"], n: "Город Гватемала — крупнейший мегаполис всей Центральной Америки." },
+      { c: "Боливия", f: "🇧🇴", r: "Америка", lg: "Санта-Крус-де-ла-Сьерра", pop: "1,9 млн чел.", cap: "Сукре / Ла-Пас", o: ["Эль-Альто", "Ла-Пас", "Кочабамба", "Сукре"], n: "У Боливии две столицы (конституционная Сукре и фактическая Ла-Пас), но крупнейший город страны — равнинный Санта-Крус-де-ла-Сьерра." },
+      { c: "Гаити", f: "🇭🇹", r: "Америка", lg: "Порт-о-Пренс", pop: "1,2 млн чел. (агл. 2,8 млн)", cap: null, o: ["Карфур", "Дельма", "Кап-Аитьен", "Петьонвиль"], n: "Порт-о-Пренс расположен в глубине залива Гонав на острове Эспаньола." },
+      { c: "Куба", f: "🇨🇺", r: "Америка", lg: "Гавана", pop: "2,13 млн чел.", cap: null, o: ["Сантьяго-де-Куба", "Камагуэй", "Ольгин", "Санта-Клара"], n: "Гавана — крупнейший город всего Карибского региона." },
+      { c: "Доминиканская Республика", f: "🇩🇴", r: "Америка", lg: "Санто-Доминго", pop: "1,05 млн чел. (агл. 3,5 млн)", cap: null, o: ["Сантьяго-де-лос-Трейнта-Кабальерос", "Ла-Романа", "Сан-Педро-де-Макорис", "Игуэй"], n: "Санто-Доминго — старейший из непрерывно существующих городов Америки, основанных европейцами (1496 год)." },
+      { c: "Гондурас", f: "🇭🇳", r: "Америка", lg: "Тегусигальпа", pop: "1,3 млн чел.", cap: null, o: ["Сан-Педро-Сула", "Ла-Сейба", "Чолутека", "Эль-Прогресо"], n: "Тегусигальпа — политическая столица и крупнейший город, а Сан-Педро-Сула считается промышленной столицей страны." },
+      { c: "Парагвай", f: "🇵🇾", r: "Америка", lg: "Асунсьон", pop: "525 тыс. чел. (агл. 2,3 млн)", cap: null, o: ["Сьюдад-дель-Эсте", "Сан-Лоренсо", "Луке", "Капьята"], n: "Асунсьон носит прозвище «Мать городов», так как именно отсюда отправлялись экспедиции для основания других городов Южной Америки." },
+      { c: "Никарагуа", f: "🇳🇮", r: "Америка", lg: "Манагуа", pop: "1,06 млн чел.", cap: null, o: ["Леон", "Масая", "Матагальпа", "Чинандега"], n: "Манагуа расположена на южном берегу озера Манагуа." },
+      { c: "Сальвадор", f: "🇸🇻", r: "Америка", lg: "Сан-Сальвадор", pop: "570 тыс. чел. (агл. 1,8 млн)", cap: null, o: ["Санта-Ана", "Сояпанго", "Сан-Мигель", "Санта-Текла"], n: "Сан-Сальвадор лежит у подножия одноимённого вулкана в долине Амакас." },
+      { c: "Коста-Рика", f: "🇨🇷", r: "Америка", lg: "Сан-Хосе", pop: "350 тыс. чел. (агл. 1,4 млн)", cap: null, o: ["Алахуэла", "Картаго", "Эредия", "Лимон"], n: "Сан-Хосе находится в самом центре страны на плодородном Центральном плато." },
+      { c: "Панама", f: "🇵🇦", r: "Америка", lg: "Панама", pop: "1,08 млн чел. (агл. 1,9 млн)", cap: null, o: ["Сан-Мигелито", "Аррайхан", "Колон", "Давид"], n: "Город Панама расположен у тихоокеанского входа в знаменитый Панамский канал." },
+      { c: "Уругвай", f: "🇺🇾", r: "Америка", lg: "Монтевидео", pop: "1,38 млн чел.", cap: null, o: ["Сальто", "Сьюдад-де-ла-Коста", "Пайсанду", "Мальдонадо"], n: "В Монтевидео живёт почти половина населения Уругвая; это самая южная столица в Америке." },
+      { c: "Ямайка", f: "🇯🇲", r: "Америка", lg: "Кингстон", pop: "670 тыс. чел.", cap: null, o: ["Портмор", "Спаниш-Таун", "Монтего-Бей", "Мей-Пен"], n: "Кингстон — родина музыки регги и крупнейший англоязычный город Карибского бассейна к югу от США." },
+      { c: "Тринидад и Тобаго", f: "🇹🇹", r: "Америка", lg: "Чагуанас", pop: "85 тыс. чел.", cap: "Порт-оф-Спейн", o: ["Сан-Фернандо", "Порт-оф-Спейн", "Арима", "Пойнт-Фортин"], n: "Быстрорастущий торговый центр Чагуанас обогнал по численности населения столицу Порт-оф-Спейн." },
+      { c: "Гайана", f: "🇬🇾", r: "Америка", lg: "Джорджтаун", pop: "200 тыс. чел.", cap: null, o: ["Линден", "Нью-Амстердам", "Анна-Реджина", "Бартика"], n: "Джорджтаун расположен в устье реки Демерара на побережье Атлантического океана." },
+      { c: "Суринам", f: "🇸🇷", r: "Америка", lg: "Парамарибо", pop: "245 тыс. чел.", cap: null, o: ["Лелидорп", "Ньив-Никкери", "Мунго", "Албина"], n: "В Парамарибо проживает почти половина всего населения Суринама." },
+      { c: "Белиз", f: "🇧🇿", r: "Америка", lg: "Белиз", pop: "65 тыс. чел.", cap: "Бельмопан", o: ["Сан-Игнасио", "Бельмопан", "Ориндж-Уолк", "Дангрига"], n: "После разрушительного урагана 1961 года столицу перенесли вглубь страны в Бельмопан, но крупнейшим городом остался портовый Белиз." },
+      { c: "Багамские Острова", f: "🇧🇸", r: "Америка", lg: "Нассау", pop: "275 тыс. чел.", cap: null, o: ["Фрипорт", "Уэст-Энд", "Куперс-Таун", "Марш-Харбор"], n: "В Нассау на острове Нью-Провиденс живёт около 70% всех жителей Багам." },
+      { c: "Барбадос", f: "🇧🇧", r: "Америка", lg: "Бриджтаун", pop: "110 тыс. чел. (агл.)", cap: null, o: ["Спейтстаун", "Ойстинс", "Хоултаун", "Бафшеба"], n: "Бриджтаун — главный порт и экономический центр восточно-карибского острова Барбадос." },
+      { c: "Сент-Люсия", f: "🇱🇨", r: "Америка", lg: "Кастри", pop: "70 тыс. чел.", cap: null, o: ["Грос-Айлет", "Вьё-Фор", "Микуд", "Суфриер"], n: "Кастри расположен в живописной защищённой бухте на северо-западе острова." },
+      { c: "Гренада", f: "🇬🇩", r: "Америка", lg: "Сент-Джорджес", pop: "34 тыс. чел.", cap: null, o: ["Гуяв", "Гренвилл", "Виктория", "Хиллсборо"], n: "Сент-Джорджес окружён склонами потухшего вулканического кратера." },
+      { c: "Сент-Винсент и Гренадины", f: "🇻🇨", r: "Америка", lg: "Кингстаун", pop: "27 тыс. чел.", cap: null, o: ["Джорджтаун", "Барруалье", "Шатобелер", "Порт-Элизабет"], n: "Кингстаун — главный порт острова Сент-Винсент, известный старейшим ботаническим садом в Западном полушарии." },
+      { c: "Антигуа и Барбуда", f: "🇦🇬", r: "Америка", lg: "Сент-Джонс", pop: "22 тыс. чел.", cap: null, o: ["Олл-Сейнтс", "Либерта", "Поттерс-Виллидж", "Кодрингтон"], n: "В Сент-Джонсе проживает почти четверть населения этого островного государства." },
+      { c: "Доминика", f: "🇩🇲", r: "Америка", lg: "Розо", pop: "15 тыс. чел.", cap: null, o: ["Портсмут", "Мариго", "Берекуа", "Мао"], n: "Не путайте Доминику (столица Розо) с Доминиканской Республикой (столица Санто-Доминго)!" },
+      { c: "Сент-Китс и Невис", f: "🇰🇳", r: "Америка", lg: "Бастер", pop: "14 тыс. чел.", cap: null, o: ["Чарлстаун", "Сэнди-Пойнт-Таун", "Кайон", "Дьеп-Бей-Таун"], n: "Бастер — столица самой маленькой по площади и населению страны Западного полушария." },
+
+      // ==================== АФРИКА (54 страны) ====================
+      { c: "Нигерия", f: "🇳🇬", r: "Африка", lg: "Лагос", pop: "15,9 млн чел.", cap: "Абуджа", o: ["Кано", "Ибадан", "Абуджа", "Порт-Харкорт"], n: "Лагос — крупнейший мегаполис Африки к югу от Сахары; в 1991 году столицу перенесли в центральную Абуджу." },
+      { c: "Эфиопия", f: "🇪🇹", r: "Африка", lg: "Аддис-Абеба", pop: "5,4 млн чел.", cap: null, o: ["Дыре-Дауа", "Мэкэле", "Гондэр", "Адама"], n: "Аддис-Абеба расположена на высоте около 2400 м и является штаб-квартирой Африканского союза." },
+      { c: "Египет", f: "🇪🇬", r: "Африка", lg: "Каир", pop: "10,2 млн чел. (агл. 22 млн)", cap: null, o: ["Александрия", "Гиза", "Шубра-эль-Хейма", "Порт-Саид"], n: "Каир — крупнейший мегаполис арабского мира и всей Северной Африки." },
+      { c: "ДР Конго", f: "🇨🇩", r: "Африка", lg: "Киншаса", pop: "16,3 млн чел.", cap: null, o: ["Лубумбаши", "Мбужи-Майи", "Кананга", "Кисангани"], n: "Киншаса и Браззавиль (столица Республики Конго) стоят на противоположных берегах реки Конго — это ближайшие друг к другу столицы мира." },
+      { c: "Танзания", f: "🇹🇿", r: "Африка", lg: "Дар-эс-Салам", pop: "7,4 млн чел.", cap: "Додома", o: ["Мванза", "Аруша", "Додома", "Мбея"], n: "Официальная столица Танзании — Додома, но главным экономическим центром и крупнейшим городом остаётся портовый Дар-эс-Салам." },
+      { c: "ЮАР", f: "🇿🇦", r: "Африка", lg: "Йоханнесбург", pop: "6,1 млн чел.", cap: "Претория / Кейптаун / Блумфонтейн", o: ["Кейптаун", "Дурбан", "Претория", "Порт-Элизабет"], n: "У ЮАР сразу три столицы (Претория, Кейптаун, Блумфонтейн), а крупнейшим городом страны является Йоханнесбург." },
+      { c: "Кения", f: "🇰🇪", r: "Африка", lg: "Найроби", pop: "5,3 млн чел.", cap: null, o: ["Момбаса", "Накуру", "Элдорет", "Кисуму"], n: "Найроби — единственный мегаполис мира, в черте которого расположен настоящий национальный парк с львами и жирафами." },
+      { c: "Уганда", f: "🇺🇬", r: "Африка", lg: "Кампала", pop: "1,75 млн чел. (агл. 3,6 млн)", cap: null, o: ["Нансана", "Кира", "Мбарара", "Гулу"], n: "Кампала расположена на холмах у северного побережья озера Виктория." },
+      { c: "Судан", f: "🇸🇩", r: "Африка", lg: "Омдурман", pop: "2,8 млн чел.", cap: "Хартум", o: ["Хартум", "Хартум-Бахри", "Порт-Судан", "Кассала"], n: "Омдурман и столица Хартум образуют единую агломерацию у слияния Белого и Голубого Нила, причём Омдурман превосходит Хартум по числу жителей." },
+      { c: "Алжир", f: "🇩🇿", r: "Африка", lg: "Алжир", pop: "2,9 млн чел. (агл. 4,5 млн)", cap: null, o: ["Оран", "Константина", "Аннаба", "Блида"], n: "Столица Алжира тянется вдоль бухты Средиземного моря и знаменита белоснежной застройкой." },
+      { c: "Марокко", f: "🇲🇦", r: "Африка", lg: "Касабланка", pop: "3,8 млн чел.", cap: "Рабат", o: ["Рабат", "Фес", "Танжер", "Марракеш"], n: "Столица Марокко — Рабат, тогда как крупнейшим городом, портом и деловым центром страны является Касабланка." },
+      { c: "Ангола", f: "🇦🇴", r: "Африка", lg: "Луанда", pop: "9,0 млн чел. (агл.)", cap: null, o: ["Лубанго", "Уамбо", "Бенгела", "Кабинда"], n: "Луанда — крупнейший португалоязычный город мира за пределами Бразилии." },
+      { c: "Гана", f: "🇬🇭", r: "Африка", lg: "Аккра", pop: "2,6 млн чел. (агл. 5,4 млн)", cap: null, o: ["Кумаси", "Тамале", "Секонди-Такоради", "Ашайман"], n: "Аккра раскинулась вдоль побережья Гвинейского залива Атлантического океана." },
+      { c: "Мозамбик", f: "🇲🇿", r: "Африка", lg: "Мапуту", pop: "1,13 млн чел. (агл. 2,5 млн)", cap: null, o: ["Матола", "Нампула", "Бейра", "Шимойо"], n: "Мапуту расположен на самом юге Мозамбика в бухте Индийского океана." },
+      { c: "Мадагаскар", f: "🇲🇬", r: "Африка", lg: "Антананариву", pop: "1,4 млн чел. (агл. 3,6 млн)", cap: null, o: ["Туамасина", "Анцирабе", "Махадзанга", "Фианаранцуа"], n: "Антананариву находится в центральной горной части острова Мадагаскар." },
+      { c: "Кот-д’Ивуар", f: "🇨🇮", r: "Африка", lg: "Абиджан", pop: "5,6 млн чел.", cap: "Ямусукро", o: ["Буаке", "Ямусукро", "Далоа", "Корого"], n: "Официальная столица страны с 1983 года — Ямусукро, однако крупнейшим мегаполисом и экономическим центром остаётся Абиджан." },
+      { c: "Камерун", f: "🇨🇲", r: "Африка", lg: "Дуала", pop: "3,9 млн чел.", cap: "Яунде", o: ["Яунде", "Гаруа", "Баменда", "Маруа"], n: "Портовый город Дуала на побережье Гвинейского залива немного опережает по численности жителей столицу Яунде." },
+      { c: "Нигер", f: "🇳🇪", r: "Африка", lg: "Ниамей", pop: "1,4 млн чел.", cap: null, o: ["Зиндер", "Маради", "Агадес", "Тахуа"], n: "Ниамей расположен на берегу великой западноафриканской реки Нигер." },
+      { c: "Мали", f: "🇲🇱", r: "Африка", lg: "Бамако", pop: "2,8 млн чел.", cap: null, o: ["Сикасо", "Каес", "Мопти", "Сегу"], n: "Бамако — один из самых быстрорастущих городов Африки, стоящий на реке Нигер." },
+      { c: "Буркина-Фасо", f: "🇧🇫", r: "Африка", lg: "Уагадугу", pop: "2,5 млн чел.", cap: null, o: ["Бобо-Диуласо", "Кудугу", "Уахигуя", "Банфора"], n: "Уагадугу — культурный и экономический центр Буркина-Фасо, известный крупнейшим в Африке кинофестивалем." },
+      { c: "Малави", f: "🇲🇼", r: "Африка", lg: "Лилонгве", pop: "1,1 млн чел.", cap: null, o: ["Блантайр", "Мзузу", "Зомба", "Каронга"], n: "Лилонгве стал столицей вместо Зомбы в 1975 году и обогнал по населению торговый город Блантайр." },
+      { c: "Замбия", f: "🇿🇲", r: "Африка", lg: "Лусака", pop: "3,0 млн чел. (агл.)", cap: null, o: ["Китве", "Ндола", "Кабве", "Ливингстон"], n: "Лусака находится на южном плато Замбии на высоте около 1300 метров." },
+      { c: "Чад", f: "🇹🇩", r: "Африка", lg: "Нджамена", pop: "1,6 млн чел.", cap: null, o: ["Мунду", "Сарх", "Абеше", "Кело"], n: "Нджамена стоит на реке Шари прямо на границе с Камеруном." },
+      { c: "Сомали", f: "🇸🇴", r: "Африка", lg: "Могадишо", pop: "2,6 млн чел.", cap: null, o: ["Харгейса", "Босасо", "Кисмайо", "Марка"], n: "Могадишо — древний портовый город на берегу Индийского океана." },
+      { c: "Сенегал", f: "🇸🇳", r: "Африка", lg: "Дакар", pop: "1,2 млн чел. (агл. 3,9 млн)", cap: null, o: ["Туба", "Тиес", "Каолак", "Сен-Луи"], n: "Дакар расположен на полуострове Зелёный Мыс — самой западной точке континентальной Африки." },
+      { c: "Зимбабве", f: "🇿🇼", r: "Африка", lg: "Хараре", pop: "1,6 млн чел. (агл. 2,4 млн)", cap: null, o: ["Булавайо", "Читунгвиза", "Мутаре", "Гверу"], n: "Хараре расположен на северо-востоке Зимбабве на высоте около 1500 метров." },
+      { c: "Гвинея", f: "🇬🇳", r: "Африка", lg: "Конакри", pop: "2,0 млн чел.", cap: null, o: ["Нзерекоре", "Канкан", "Киндия", "Лабе"], n: "В портовом Конакри проживает почти шестая часть всего населения Гвинеи." },
+      { c: "Руанда", f: "🇷🇼", r: "Африка", lg: "Кигали", pop: "1,7 млн чел.", cap: null, o: ["Гисеньи", "Рухенгери", "Бутаре", "Муханга"], n: "Кигали славится как один из самых чистых и благоустроенных городов Африки." },
+      { c: "Бенин", f: "🇧🇯", r: "Африка", lg: "Котону", pop: "1,2 млн чел. (агл.)", cap: "Порто-Ново", o: ["Порто-Ново", "Абомей-Калави", "Параку", "Джугу"], n: "Официальная столица Бенина — Порто-Ново, но резиденция правительства и крупнейший город страны — Котону." },
+      { c: "Бурунди", f: "🇧🇮", r: "Африка", lg: "Бужумбура", pop: "1,1 млн чел. (агл.)", cap: "Гитега", o: ["Гитега", "Муйинга", "Нгози", "Руйиги"], n: "В 2019 году политической столицей Бурунди стала центральная Гитега, но крупнейшим городом и портом на озере Танганьика остаётся Бужумбура." },
+      { c: "Тунис", f: "🇹🇳", r: "Африка", lg: "Тунис", pop: "1,07 млн чел. (агл. 2,4 млн)", cap: null, o: ["Сфакс", "Сус", "Кайруан", "Бизерта"], n: "Столица Тунис расположена рядом с руинами легендарного древнего Карфагена." },
+      { c: "Южный Судан", f: "🇸🇸", r: "Африка", lg: "Джуба", pop: "525 тыс. чел.", cap: null, o: ["Вау", "Малакаль", "Ямбио", "Бор"], n: "Джуба на берегу Белого Нила стала столицей самого молодого государства мира в 2011 году." },
+      { c: "Того", f: "🇹🇬", r: "Африка", lg: "Ломе", pop: "840 тыс. чел. (агл. 1,9 млн)", cap: null, o: ["Сокоде", "Кара", "Кпалиме", "Атакпаме"], n: "Ломе расположен на самом юго-западе Того прямо у границы с Ганой." },
+      { c: "Сьерра-Леоне", f: "🇸🇱", r: "Африка", lg: "Фритаун", pop: "1,2 млн чел.", cap: null, o: ["Бо", "Кенема", "Макени", "Койду"], n: "Фритаун был основан в 1792 году освобождёнными рабами и обладает одной из крупнейших природных гаваней мира." },
+      { c: "Ливия", f: "🇱🇾", r: "Африка", lg: "Триполи", pop: "1,18 млн чел.", cap: null, o: ["Бенгази", "Мисурата", "Эль-Байда", "Тобрук"], n: "Триполи — крупнейший город и главный порт Ливии на средиземноморском побережье." },
+      { c: "Республика Конго", f: "🇨🇬", r: "Африка", lg: "Браззавиль", pop: "2,1 млн чел.", cap: null, o: ["Пуэнт-Нуар", "Долизи", "Нкайи", "Весо"], n: "В Браззавиле и нефтяном порту Пуэнт-Нуар проживает подавляющее большинство населения страны." },
+      { c: "ЦАР", f: "🇨🇫", r: "Африка", lg: "Банги", pop: "890 тыс. чел.", cap: null, o: ["Бимбо", "Берберати", "Карно", "Бамбари"], n: "Банги стоит на правом берегу реки Убанги на границе с ДР Конго." },
+      { c: "Либерия", f: "🇱🇷", r: "Африка", lg: "Монровия", pop: "1,5 млн чел. (агл.)", cap: null, o: ["Гбарнга", "Бьюкенен", "Ганта", "Каката"], n: "Монровия названа в честь пятого президента США Джеймса Монро." },
+      { c: "Мавритания", f: "🇲🇷", r: "Африка", lg: "Нуакшот", pop: "1,4 млн чел.", cap: null, o: ["Нуадибу", "Киффа", "Росо", "Каэди"], n: "Нуакшот был небольшой деревней до 1958 года, но после обретения независимости стал крупнейшим городом западной Сахары." },
+      { c: "Эритрея", f: "🇪🇷", r: "Африка", lg: "Асмэра", pop: "960 тыс. чел.", cap: null, o: ["Кэрэн", "Массауа", "Асэб", "Мэндэфэра"], n: "Асмэра знаменита своей модернистской архитектурой начала XX века и расположена на высоте 2325 м." },
+      { c: "Гамбия", f: "🇬🇲", r: "Африка", lg: "Серекунда", pop: "390 тыс. чел.", cap: "Банжул", o: ["Брикама", "Бакау", "Банжул", "Фарафенни"], n: "Официальная столица Банжул находится на острове и ограничена в росте, поэтому крупнейшим городом Гамбии стала Серекунда." },
+      { c: "Ботсвана", f: "🇧🇼", r: "Африка", lg: "Габороне", pop: "250 тыс. чел.", cap: null, o: ["Франсистаун", "Молепололе", "Маун", "Серове"], n: "Габороне был построен в 1960-х годах на юго-востоке Ботсваны недалеко от границы с ЮАР." },
+      { c: "Намибия", f: "🇳🇦", r: "Африка", lg: "Виндхук", pop: "460 тыс. чел.", cap: null, o: ["Рунду", "Уолфиш-Бей", "Свакопмунд", "Ошакати"], n: "Виндхук находится в самом географическом центре Намибии на плато Кхомас." },
+      { c: "Габон", f: "🇬🇦", r: "Африка", lg: "Либревиль", pop: "850 тыс. чел.", cap: null, o: ["Порт-Жантиль", "Франсвиль", "Оем", "Моанда"], n: "В Либревиле проживает более трети всех жителей Габона." },
+      { c: "Лесото", f: "🇱🇸", r: "Африка", lg: "Масеру", pop: "330 тыс. чел.", cap: null, o: ["Теятеяненг", "Мафетенг", "Хлоце", "Мохалес-Хук"], n: "Лесото — единственное государство мира, вся территория которого лежит выше 1400 м над уровнем моря." },
+      { c: "Гвинея-Бисау", f: "🇬🇼", r: "Африка", lg: "Бисау", pop: "500 тыс. чел.", cap: null, o: ["Бафата", "Габу", "Бисора", "Болама"], n: "Бисау расположен в эстуарии реки Жеба на побережье Атлантики." },
+      { c: "Экваториальная Гвинея", f: "🇬🇶", r: "Африка", lg: "Бата", pop: "310 тыс. чел.", cap: "Малабо", o: ["Малабо", "Эбебьин", "Аконаибе", "Монгомо"], n: "Столица Малабо расположена на острове Биоко, тогда как крупнейший город Бата находится на материковой части страны." },
+      { c: "Маврикий", f: "🇲🇺", r: "Африка", lg: "Порт-Луи", pop: "150 тыс. чел.", cap: null, o: ["Бо-Бассен-Роз-Хилл", "Вакоа-Феникс", "Кьюрпайп", "Катр-Борн"], n: "Порт-Луи — главный порт и финансовый центр островного государства в Индийском океане." },
+      { c: "Эсватини", f: "🇸🇿", r: "Африка", lg: "Манзини", pop: "115 тыс. чел.", cap: "Мбабане / Лобамба", o: ["Мбабане", "Биг-Бенд", "Малкернс", "Нхлангано"], n: "В Эсватини две столицы (Мбабане и королевская Лобамба), но крупнейшим городом и промышленным центром является Манзини." },
+      { c: "Джибути", f: "🇩🇯", r: "Африка", lg: "Джибути", pop: "620 тыс. чел.", cap: null, o: ["Али-Сабих", "Таджура", "Обок", "Дихил"], n: "В городе Джибути у входа в Красное море живёт около 60% населения всей страны." },
+      { c: "Коморские Острова", f: "🇰🇲", r: "Африка", lg: "Морони", pop: "115 тыс. чел.", cap: null, o: ["Муцамуду", "Фомбони", "Домони", "Цимбео"], n: "Морони расположен у подножия действующего вулкана Картала на острове Гранд-Комор." },
+      { c: "Кабо-Верде", f: "🇨🇻", r: "Африка", lg: "Прая", pop: "160 тыс. чел.", cap: null, o: ["Минделу", "Санта-Мария", "Асомада", "Педра-Бадежу"], n: "Прая находится на острове Сантьягу и является крупнейшим городом архипелага Зелёного Мыса." },
+      { c: "Сан-Томе и Принсипи", f: "🇸🇹", r: "Африка", lg: "Сан-Томе", pop: "75 тыс. чел.", cap: null, o: ["Триндади", "Сантана", "Невиш", "Санту-Антониу"], n: "Сан-Томе расположен на северо-востоке одноимённого вулканического острова в Гвинейском заливе." },
+      { c: "Сейшельские Острова", f: "🇸🇨", r: "Африка", lg: "Виктория", pop: "26 тыс. чел.", cap: null, o: ["Анс-Буало", "Бо-Валлон", "Каскад", "Такамака"], n: "Виктория на острове Маэ — самая маленькая по населению столица среди всех стран Африки." },
+
+      // ==================== ОКЕАНИЯ (14 стран) ====================
+      { c: "Австралия", f: "🇦🇺", r: "Океания", lg: "Сидней", pop: "5,3 млн чел.", cap: "Канберра", o: ["Мельбурн", "Брисбен", "Перт", "Канберра"], n: "Из-за соперничества Сиднея и Мельбурна столицей Австралии стала специально построенная Канберра, но Сидней остаётся крупнейшим городом." },
+      { c: "Папуа — Новая Гвинея", f: "🇵🇬", r: "Океания", lg: "Порт-Морсби", pop: "400 тыс. чел.", cap: null, o: ["Лаэ", "Маунт-Хаген", "Маданг", "Вевак"], n: "Порт-Морсби стоит на берегу залива Папуа и не связан автомобильными дорогами с большинством других регионов страны." },
+      { c: "Новая Зеландия", f: "🇳🇿", r: "Океания", lg: "Окленд", pop: "1,69 млн чел.", cap: "Веллингтон", o: ["Веллингтон", "Крайстчерч", "Гамильтон", "Тауранга"], n: "В Окленде живёт треть всех новозеландцев, а столица Веллингтон — самая южная столица суверенного государства в мире." },
+      { c: "Фиджи", f: "🇫🇯", r: "Океания", lg: "Насину", pop: "95 тыс. чел.", cap: "Сува", o: ["Сува", "Лаутока", "Нанди", "Лабаса"], n: "Пригородный город Насину на острове Вити-Леву обогнал по численности жителей саму столицу Фиджи — Суву." },
+      { c: "Соломоновы Острова", f: "🇸🇧", r: "Океания", lg: "Хониара", pop: "95 тыс. чел.", cap: null, o: ["Ауки", "Гизо", "Балалае", "Норо"], n: "Хониара расположена на острове Гуадалканал и стала столицей после Второй мировой войны." },
+      { c: "Вануату", f: "🇻🇺", r: "Океания", lg: "Порт-Вила", pop: "52 тыс. чел.", cap: null, o: ["Люганвиль", "Норсуп", "Исангел", "Сола"], n: "Порт-Вила находится на острове Эфате и является главным экономическим центром Вануату." },
+      { c: "Самоа", f: "🇼🇸", r: "Океания", lg: "Апиа", pop: "38 тыс. чел.", cap: null, o: ["Ваителе", "Фалеасиу", "Ваилеле", "Леауваа"], n: "Апиа — единственный город Самоа, расположенный на северном побережье острова Уполу." },
+      { c: "Кирибати", f: "🇰🇮", r: "Океания", lg: "Южная Тарава", pop: "63 тыс. чел.", cap: null, o: ["Бетио", "Бикенибеу", "Табурао", "Лондон"], n: "Кирибати — единственная страна мира, расположенная одновременно во всех четырёх полушариях Земли." },
+      { c: "Микронезия", f: "🇫🇲", r: "Океания", lg: "Вено", pop: "14 тыс. чел.", cap: "Паликир", o: ["Паликир", "Тофол", "Колониа", "Колония"], n: "Столица Федеративных Штатов Микронезии — небольшой город Паликир, а крупнейшим городом является Вено в лагуне Трук." },
+      { c: "Тонга", f: "🇹🇴", r: "Океания", lg: "Нукуалофа", pop: "24 тыс. чел.", cap: null, o: ["Неиафу", "Хавелулото", "Тофоа", "Пангаи"], n: "Нукуалофа расположена на главном острове Тонгатапу и является резиденцией короля Тонга." },
+      { c: "Маршалловы Острова", f: "🇲🇭", r: "Океания", lg: "Маджуро", pop: "28 тыс. чел.", cap: null, o: ["Эбейе", "Джалуит", "Вотье", "Мили"], n: "Столица Маджуро расположена на узкой коралловой полоске одноимённого атолла." },
+      { c: "Палау", f: "🇵🇼", r: "Океания", lg: "Корор", pop: "11 тыс. чел.", cap: "Нгерулмуд", o: ["Нгерулмуд", "Аираи", "Мейунс", "Клоулклабед"], n: "В 2006 году Палау перенесло столицу в крошечный Нгерулмуд (менее 400 жителей), а крупнейшим городом остался Корор." },
+      { c: "Тувалу", f: "🇹🇻", r: "Океания", lg: "Фунафути", pop: "6,5 тыс. чел.", cap: null, o: ["Ваиаку", "Асау", "Лолуа", "Сававе"], n: "Фунафути — атолл, на котором проживает более половины всего населения Тувалу." },
+      { c: "Науру", f: "🇳🇷", r: "Океания", lg: "Денигомоду", pop: "1,8 тыс. чел.", cap: "Ярен (де-факто)", o: ["Ярен", "Мененг", "Айво", "Боэ"], n: "У Науру нет официальной столицы (правительство заседает в округе Ярен), а самым населённым округом является Денигомоду." }
+    ];
+
+    /* ==========================================================================
+       ТАКТИЛЬНЫЙ ОТКЛИК (HAPTIC FEEDBACK ЧЕРЕЗ NAVIGATOR.VIBRATE)
+       ========================================================================== */
+    function triggerHaptic(pattern) {
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       СОСТОЯНИЕ ИГРЫ И LOCALSTORAGE
+       ========================================================================== */
+    const STORAGE_KEY = "geomaster_ru_progress_v2";
+
+    let userProgress = {
+      bestScore: 0,
+      gamesPlayed: 0,
+      totalCorrect: 0,
+      masteredCountries: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("geomaster_ru_progress_v1"));
+      if (saved && typeof saved === "object") {
+        userProgress.bestScore = Number(saved.bestScore) || 0;
+        userProgress.gamesPlayed = Number(saved.gamesPlayed) || 0;
+        userProgress.totalCorrect = Number(saved.totalCorrect) || 0;
+        userProgress.masteredCountries = Array.isArray(saved.masteredCountries) ? saved.masteredCountries : [];
+      }
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+      } catch (e) {}
+      updateGlobalHUD();
+    }
+
+    // Настройки текущего раунда
+    const config = {
+      mode: "country_to_city", // 'country_to_city' | 'city_to_country' | 'mix'
+      region: "Все",           // 'Все' | 'Европа' | 'Азия' | 'Америка' | 'Африка' | 'Океания'
+      length: "10"             // '10' | '20' | 'survival'
+    };
+
+    // Состояние активной игровой сессии
+    let session = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      correctCount: 0,
+      answeredCount: 0,
+      lives: 3,
+      isSurvival: false,
+      answeredCurrent: false,
+      mistakes: [],
+      pool: []
+    };
+
+    /* ==========================================================================
+       УТИЛИТЫ И ГЕНЕРАЦИЯ ВОПРОСОВ
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function sampleRandom(arr, count, excludeSet = new Set()) {
+      const filtered = arr.filter(item => !excludeSet.has(item));
+      return shuffleArray(filtered).slice(0, count);
+    }
+
+    function getFilteredCountries(region) {
+      if (region === "Все") return COUNTRIES_DB;
+      return COUNTRIES_DB.filter(item => item.r === region);
+    }
+
+    function buildQuestion(countryObj, modeType, regionPool) {
+      const actualMode = modeType === "mix"
+        ? (Math.random() < 0.5 ? "country_to_city" : "city_to_country")
+        : modeType;
+
+      if (actualMode === "country_to_city") {
+        const correctCity = countryObj.lg;
+        const exclude = new Set([correctCity]);
+
+        let distractors = sampleRandom(countryObj.o, 3, exclude);
+        distractors.forEach(d => exclude.add(d));
+
+        if (distractors.length < 3) {
+          const sameRegionCities = regionPool
+            .filter(c => c.c !== countryObj.c)
+            .map(c => c.lg);
+          const extra = sampleRandom(sameRegionCities, 3 - distractors.length, exclude);
+          distractors = distractors.concat(extra);
+        }
+
+        const options = shuffleArray([
+          { label: correctCity, isCorrect: true, flag: null },
+          ...distractors.map(city => ({ label: city, isCorrect: false, flag: null }))
+        ]);
+
+        return {
+          type: "country_to_city",
+          countryObj,
+          visual: countryObj.f,
+          mainText: countryObj.c,
+          subPrefix: `Регион: ${countryObj.r}`,
+          tag: "Крупнейший город страны",
+          options,
+          correctAnswerText: correctCity
+        };
+      } else {
+        let targetCity = countryObj.lg;
+        let isLargestCity = true;
+
+        if (countryObj.o.length > 0 && Math.random() < 0.25) {
+          const cleanOthers = countryObj.o.filter(city => !city.includes("("));
+          if (cleanOthers.length > 0) {
+            targetCity = cleanOthers[Math.floor(Math.random() * cleanOthers.length)];
+            isLargestCity = false;
+          }
+        }
+
+        const excludeCountries = new Set([countryObj.c]);
+        let sameRegionOthers = regionPool.filter(c => !excludeCountries.has(c.c));
+        let otherCountries = shuffleArray(sameRegionOthers).slice(0, 3);
+        otherCountries.forEach(c => excludeCountries.add(c.c));
+
+        if (otherCountries.length < 3) {
+          const globalOthers = COUNTRIES_DB.filter(c => !excludeCountries.has(c.c));
+          otherCountries = otherCountries.concat(shuffleArray(globalOthers).slice(0, 3 - otherCountries.length));
+        }
+
+        const options = shuffleArray([
+          { label: countryObj.c, isCorrect: true, flag: countryObj.f },
+          ...otherCountries.map(c => ({ label: c.c, isCorrect: false, flag: c.f }))
+        ]);
+
+        return {
+          type: "city_to_country",
+          countryObj,
+          visual: "🏙️",
+          mainText: targetCity,
+          subPrefix: isLargestCity ? "Крупнейший город страны" : "Известный город страны",
+          tag: "В какой стране этот город?",
+          options,
+          correctAnswerText: `${countryObj.f} ${countryObj.c}`
+        };
+      }
+    }
+
+    /* ==========================================================================
+       УПРАВЛЕНИЕ ЭКРАНАМИ И НИЖНЕЙ ПАНЕЛЬЮ НАВИГАЦИИ (TAB BAR)
+       ========================================================================== */
+    const screens = {
+      start: document.getElementById("screenStart"),
+      game: document.getElementById("screenGame"),
+      result: document.getElementById("screenResult"),
+      atlas: document.getElementById("screenAtlas"),
+      stats: document.getElementById("screenStats")
+    };
+
+    function setActiveTab(tabKey) {
+      document.querySelectorAll("#bottomTabBar .tab-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+
+      if (name === "game") {
+        document.body.classList.add("in-game");
+      } else {
+        document.body.classList.remove("in-game");
+      }
+
+      if (name === "start" || name === "result") setActiveTab("settings");
+      if (name === "atlas") {
+        setActiveTab("atlas");
+        renderAtlas();
+      }
+      if (name === "stats") {
+        setActiveTab("stats");
+        renderStatsScreen();
+      }
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function updateGlobalHUD() {
+      const total = COUNTRIES_DB.length;
+      const mastered = userProgress.masteredCountries.length;
+      document.getElementById("headerBestScore").textContent = userProgress.bestScore;
+      document.getElementById("headerMastered").textContent = `${mastered}/${total}`;
+    }
+
+    function updateRegionCount() {
+      const list = getFilteredCountries(config.region);
+      document.getElementById("regionCountLabel").textContent = `${list.length} стран`;
+    }
+
+    /* ==========================================================================
+       ИГРОВОЙ ПРОЦЕСС
+       ========================================================================== */
+    function startGame() {
+      triggerHaptic(18);
+      const pool = getFilteredCountries(config.region);
+      const isSurvival = config.length === "survival";
+      const totalQuestions = isSurvival ? pool.length : Math.min(Number(config.length), pool.length);
+
+      const selectedCountries = shuffleArray(pool).slice(0, totalQuestions);
+      const questions = selectedCountries.map(c => buildQuestion(c, config.mode, pool));
+
+      session = {
+        questions,
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        correctCount: 0,
+        answeredCount: 0,
+        lives: 3,
+        isSurvival,
+        answeredCurrent: false,
+        mistakes: [],
+        pool
+      };
+
+      document.getElementById("hudLives").style.display = isSurvival ? "inline-flex" : "none";
+      updateGameHUD();
+      showScreen("game");
+      renderCurrentQuestion();
+    }
+
+    function updateGameHUD() {
+      const total = session.questions.length;
+      const pct = session.isSurvival
+        ? Math.min(100, Math.round((session.answeredCount / 25) * 100))
+        : Math.round((session.currentIndex / total) * 100);
+
+      document.getElementById("gameProgressBar").style.width = `${pct}%`;
+      document.getElementById("hudStreak").textContent = `🔥 ${session.streak}`;
+      document.getElementById("hudScore").textContent = `⭐ ${session.score}`;
+
+      if (session.isSurvival) {
+        const hearts = "❤️".repeat(Math.max(0, session.lives)) + "🖤".repeat(Math.max(0, 3 - session.lives));
+        document.getElementById("hudLives").textContent = hearts;
+      }
+    }
+
+    function renderCurrentQuestion() {
+      if (session.isSurvival && session.currentIndex >= session.questions.length) {
+        const moreCountries = shuffleArray(session.pool);
+        session.questions.push(...moreCountries.map(c => buildQuestion(c, config.mode, session.pool)));
+      }
+
+      const q = session.questions[session.currentIndex];
+      session.answeredCurrent = false;
+
+      document.getElementById("qTypeTag").textContent = q.tag;
+      document.getElementById("qVisual").textContent = q.visual;
+      document.getElementById("qMainText").textContent = q.mainText;
+
+      const counterText = session.isSurvival
+        ? `№${session.answeredCount + 1}`
+        : `${session.currentIndex + 1} из ${session.questions.length}`;
+      document.getElementById("qSubText").textContent = `${q.subPrefix} • ${counterText}`;
+
+      const fbPanel = document.getElementById("feedbackPanel");
+      fbPanel.classList.add("hidden");
+      fbPanel.classList.remove("is-correct", "is-wrong");
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.index = idx;
+
+        const flagHtml = opt.flag ? `<span class="option-flag">${opt.flag}</span>` : "";
+        btn.innerHTML = `
+          <span class="option-key">${idx + 1}</span>
+          ${flagHtml}
+          <span class="option-label">${opt.label}</span>
+        `;
+
+        btn.addEventListener("click", () => handleAnswer(idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (session.answeredCurrent) return;
+      session.answeredCurrent = true;
+      session.answeredCount++;
+
+      const q = session.questions[session.currentIndex];
+      const chosen = q.options[selectedIndex];
+      const isCorrect = Boolean(chosen && chosen.isCorrect);
+
+      const optionButtons = document.querySelectorAll("#optionsGrid .option-btn");
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        const opt = q.options[idx];
+        if (opt.isCorrect) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      let pointsEarned = 0;
+      if (isCorrect) {
+        triggerHaptic(28); // Короткий приятный виброотклик
+        session.correctCount++;
+        session.streak++;
+        if (session.streak > session.bestStreak) {
+          session.bestStreak = session.streak;
+        }
+        const streakBonus = Math.min(50, (session.streak - 1) * 10);
+        pointsEarned = 100 + streakBonus;
+        session.score += pointsEarned;
+
+        userProgress.totalCorrect++;
+        if (!userProgress.masteredCountries.includes(q.countryObj.c)) {
+          userProgress.masteredCountries.push(q.countryObj.c);
+        }
+        if (session.score > userProgress.bestScore) {
+          userProgress.bestScore = session.score;
+        }
+        saveProgress();
+      } else {
+        triggerHaptic([45, 55, 75]); // Двойной виброотклик при ошибке
+        session.streak = 0;
+        if (session.isSurvival) {
+          session.lives--;
+        }
+        session.mistakes.push({
+          question: q.type === "country_to_city"
+            ? `Крупнейший город: ${q.countryObj.f} ${q.countryObj.c}`
+            : `Страна города ${q.mainText}`,
+          yourAnswer: chosen ? chosen.label : "—",
+          rightAnswer: q.correctAnswerText,
+          note: q.countryObj.n
+        });
+      }
+
+      updateGameHUD();
+      renderFeedback(q, isCorrect, pointsEarned);
+    }
+
+    function renderFeedback(q, isCorrect, pointsEarned) {
+      const c = q.countryObj;
+      const fbPanel = document.getElementById("feedbackPanel");
+      const fbTitle = document.getElementById("fbTitle");
+      const fbWow = document.getElementById("fbWowBadge");
+      const fbGrid = document.getElementById("fbFactGrid");
+      const fbNote = document.getElementById("fbFactNote");
+      const nextBtn = document.getElementById("btnNextQuestion");
+
+      fbPanel.classList.remove("hidden", "is-correct", "is-wrong");
+      fbPanel.classList.add(isCorrect ? "is-correct" : "is-wrong");
+
+      if (isCorrect) {
+        fbTitle.textContent = `✅ Верно! +${pointsEarned}`;
+      } else {
+        fbTitle.textContent = `❌ Верно: ${q.correctAnswerText}`;
+      }
+
+      if (c.cap) {
+        fbWow.classList.remove("hidden");
+      } else {
+        fbWow.classList.add("hidden");
+      }
+
+      const capitalDisplay = c.cap ? `${c.cap} (не крупнейший!)` : `${c.lg} (совпадает)`;
+      fbGrid.innerHTML = `
+        <div class="fact-item">
+          <span>Страна</span>
+          <strong>${c.f} ${c.c}</strong>
+        </div>
+        <div class="fact-item">
+          <span>Крупнейший город</span>
+          <strong>${c.lg} (${c.pop})</strong>
+        </div>
+        <div class="fact-item">
+          <span>Столица</span>
+          <strong>${capitalDisplay}</strong>
+        </div>
+      `;
+
+      fbNote.textContent = `💡 ${c.n}`;
+
+      const isGameOver = (session.isSurvival && session.lives <= 0) ||
+        (!session.isSurvival && session.currentIndex + 1 >= session.questions.length);
+
+      nextBtn.innerHTML = isGameOver
+        ? `<span>Посмотреть итоги</span><span>🏆</span>`
+        : `<span>Следующий вопрос</span><span>→</span>`;
+
+      // Плавная прокрутка к кнопке ответа на маленьких экранах
+      requestAnimationFrame(() => {
+        fbPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    function nextStep() {
+      triggerHaptic(12);
+      const isGameOver = (session.isSurvival && session.lives <= 0) ||
+        (!session.isSurvival && session.currentIndex + 1 >= session.questions.length);
+
+      if (isGameOver) {
+        finishGame();
+      } else {
+        session.currentIndex++;
+        updateGameHUD();
+        renderCurrentQuestion();
+      }
+    }
+
+    function finishGame() {
+      document.getElementById("gameProgressBar").style.width = "100%";
+
+      if (session.answeredCount > 0) {
+        userProgress.gamesPlayed++;
+        saveProgress();
+      }
+
+      const accuracy = session.answeredCount > 0
+        ? Math.round((session.correctCount / session.answeredCount) * 100)
+        : 0;
+
+      document.getElementById("resScore").textContent = session.score;
+      document.getElementById("resAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("resBestStreak").textContent = session.bestStreak;
+
+      let trophy = "🎒";
+      let rank = "Начинающий турист";
+      let sub = "Хорошее начало! Изучите Атлас стран и попробуйте снова.";
+
+      if (accuracy >= 90 && session.answeredCount >= 5) {
+        trophy = "🎓";
+        rank = "Профессор географии";
+        sub = "Блестяще! Вы отлично отличаете столицу от крупнейшего мегаполиса.";
+      } else if (accuracy >= 75) {
+        trophy = "🧭";
+        rank = "Опытный картограф";
+        sub = "Отличный результат! Лишь редкие географические ловушки смогли вас сбить.";
+      } else if (accuracy >= 50) {
+        trophy = "✈️";
+        rank = "Бывалый путешественник";
+        sub = "Уверенный уровень! Ещё пара раундов — и вы освоите все 195 стран.";
+      }
+
+      document.getElementById("resTrophy").textContent = trophy;
+      document.getElementById("resRankTitle").textContent = rank;
+      document.getElementById("resRankSub").textContent = sub;
+
+      const mistakesSec = document.getElementById("mistakesSection");
+      const mistakesList = document.getElementById("mistakesList");
+      if (session.mistakes.length > 0) {
+        mistakesSec.classList.remove("hidden");
+        document.getElementById("mistakesCountBadge").textContent = `${session.mistakes.length}`;
+        mistakesList.innerHTML = session.mistakes.map(m => `
+          <div class="mistake-item">
+            <div style="font-weight:800; margin-bottom:3px;">${m.question}</div>
+            <div style="font-size:0.8rem;">
+              <span style="color:var(--danger);">Ваш ответ: ${m.yourAnswer}</span> •
+              <span style="color:var(--success); font-weight:700;">Верно: ${m.rightAnswer}</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${m.note}</div>
+          </div>
+        `).join("");
+      } else {
+        mistakesSec.classList.add("hidden");
+      }
+
+      showScreen("result");
+    }
+
+    /* ==========================================================================
+       РЕНДЕР АТЛАСА МИРА
+       ========================================================================== */
+    function renderAtlas() {
+      const query = document.getElementById("atlasSearch").value.trim().toLowerCase();
+      const regionVal = document.getElementById("atlasRegionFilter").value;
+      const specialVal = document.getElementById("atlasSpecialFilter").value;
+
+      const filtered = COUNTRIES_DB.filter(item => {
+        if (regionVal !== "Все" && item.r !== regionVal) return false;
+        const isMastered = userProgress.masteredCountries.includes(item.c);
+        if (specialVal === "diff" && !item.cap) return false;
+        if (specialVal === "mastered" && !isMastered) return false;
+        if (specialVal === "unmastered" && isMastered) return false;
+
+        if (query) {
+          const hay = `${item.c} ${item.lg} ${item.cap || ""} ${item.o.join(" ")}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("atlasCountBadge").textContent = `${filtered.length} из ${COUNTRIES_DB.length}`;
+
+      const listEl = document.getElementById("atlasList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--text-muted);">Ничего не найдено по вашему запросу.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isMastered = userProgress.masteredCountries.includes(item.c);
+        const capText = item.cap
+          ? `<span style="color:var(--warning); font-weight:700;">Столица: ${item.cap}</span>`
+          : `Столица: ${item.lg}`;
+
+        return `
+          <div class="atlas-card ${isMastered ? "mastered" : ""}">
+            <div class="atlas-card-top">
+              <div class="atlas-country">
+                <span style="font-size:1.35rem;">${item.f}</span>
+                <span>${item.c}</span>
+              </div>
+              <span class="atlas-region-tag">${isMastered ? "✅ " : ""}${item.r}</span>
+            </div>
+            <div class="atlas-meta">
+              <strong>Крупнейший:</strong> ${item.lg} <span style="color:var(--text-muted);">(${item.pop})</span>
+            </div>
+            <div class="atlas-meta">${capText}</div>
+            <div class="atlas-cities">Другие города: ${item.o.join(", ")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       РЕНДЕР ВКЛАДКИ СТАТИСТИКИ И ПРОГРЕССА
+       ========================================================================== */
+    function renderStatsScreen() {
+      const total = COUNTRIES_DB.length;
+      const masteredSet = new Set(userProgress.masteredCountries);
+      const masteredCount = masteredSet.size;
+      const pct = Math.round((masteredCount / total) * 100);
+
+      document.getElementById("statsMasteredBig").textContent = `${masteredCount} / ${total}`;
+      document.getElementById("statsProgressFill").style.width = `${pct}%`;
+      document.getElementById("statsProgressLabel").textContent =
+        masteredCount > 0
+          ? `Освоено ${pct}% планеты! Продолжайте открывать новые страны.`
+          : `Освоено 0% планеты. Начните раунд, чтобы открыть первые страны!`;
+
+      document.getElementById("statsBestScore").textContent = userProgress.bestScore;
+      document.getElementById("statsGamesPlayed").textContent = userProgress.gamesPlayed;
+      document.getElementById("statsTotalCorrect").textContent = userProgress.totalCorrect;
+
+      const regions = [
+        { name: "Европа", icon: "🏰" },
+        { name: "Азия", icon: "🏯" },
+        { name: "Америка", icon: "🗽" },
+        { name: "Африка", icon: "🦁" },
+        { name: "Океания", icon: "🏝️" }
+      ];
+
+      const regListEl = document.getElementById("regionStatsList");
+      regListEl.innerHTML = regions.map(reg => {
+        const regCountries = COUNTRIES_DB.filter(c => c.r === reg.name);
+        const regMastered = regCountries.filter(c => masteredSet.has(c.c)).length;
+        const regPct = Math.round((regMastered / regCountries.length) * 100);
+        return `
+          <div class="region-stat-row">
+            <div class="region-stat-head">
+              <span>${reg.icon} ${reg.name}</span>
+              <span style="color:var(--primary);">${regMastered} / ${regCountries.length} (${regPct}%)</span>
+            </div>
+            <div class="region-bar-bg">
+              <div class="region-bar-fill" style="width:${regPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       ОБРАБОТЧИКИ СОБЫТИЙ
+       ========================================================================== */
+    // Переключение режима игры
+    document.querySelectorAll("#modeSelector .select-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        triggerHaptic(10);
+        document.querySelectorAll("#modeSelector .select-card").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        config.mode = btn.dataset.mode;
+      });
+    });
+
+    // Переключение региона
+    document.querySelectorAll("#regionSelector .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        triggerHaptic(10);
+        document.querySelectorAll("#regionSelector .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        config.region = btn.dataset.region;
+        updateRegionCount();
+      });
+    });
+
+    // Переключение длины раунда
+    document.querySelectorAll("#lengthSelector .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        triggerHaptic(10);
+        document.querySelectorAll("#lengthSelector .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        config.length = btn.dataset.length;
+      });
+    });
+
+    document.getElementById("btnStartGame").addEventListener("click", startGame);
+    document.getElementById("btnNextQuestion").addEventListener("click", nextStep);
+    document.getElementById("btnPlayAgain").addEventListener("click", startGame);
+    document.getElementById("btnBackToMenu").addEventListener("click", () => showScreen("start"));
+    document.getElementById("btnHomeBrand").addEventListener("click", () => {
+      if (!screens.game.classList.contains("hidden") && session.answeredCount > 0) {
+        finishGame();
+      } else {
+        showScreen("start");
+      }
+    });
+
+    document.getElementById("btnQuitGame").addEventListener("click", () => {
+      triggerHaptic(15);
+      if (session.answeredCount > 0) {
+        finishGame();
+      } else {
+        showScreen("start");
+      }
+    });
+
+    // Нижняя панель навигации (Tab Bar)
+    document.getElementById("tabPlay").addEventListener("click", () => {
+      startGame();
+    });
+    document.getElementById("tabSettings").addEventListener("click", () => {
+      triggerHaptic(10);
+      showScreen("start");
+    });
+    document.getElementById("tabAtlas").addEventListener("click", () => {
+      triggerHaptic(10);
+      showScreen("atlas");
+    });
+    document.getElementById("tabStats").addEventListener("click", () => {
+      triggerHaptic(10);
+      showScreen("stats");
+    });
+
+    // Фильтры Атласа
+    document.getElementById("atlasSearch").addEventListener("input", renderAtlas);
+    document.getElementById("atlasRegionFilter").addEventListener("change", renderAtlas);
+    document.getElementById("atlasSpecialFilter").addEventListener("change", renderAtlas);
+
+    // Модальное окно сброса прогресса
+    const resetModal = document.getElementById("resetConfirmModal");
+    document.getElementById("btnAskResetProgress").addEventListener("click", () => {
+      triggerHaptic(15);
+      resetModal.classList.add("open");
+    });
+    document.getElementById("btnCancelReset").addEventListener("click", () => {
+      resetModal.classList.remove("open");
+    });
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) resetModal.classList.remove("open");
+    });
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      triggerHaptic([30, 40, 30]);
+      userProgress = {
+        bestScore: 0,
+        gamesPlayed: 0,
+        totalCorrect: 0,
+        masteredCountries: []
+      };
+      saveProgress();
+      renderStatsScreen();
+      resetModal.classList.remove("open");
+    });
+
+    // Поддержка клавиатуры на десктопах
+    document.addEventListener("keydown", (e) => {
+      if (resetModal.classList.contains("open")) {
+        if (e.key === "Escape") resetModal.classList.remove("open");
+        return;
+      }
+
+      if (!screens.game.classList.contains("hidden")) {
+        if (!session.answeredCurrent && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          handleAnswer(idx);
+        } else if (session.answeredCurrent && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          nextStep();
+        }
+      }
+    });
+
+    // Первичная инициализация
+    updateGlobalHUD();
+    updateRegionCount();
+  </script>
+</body>
+</html>
